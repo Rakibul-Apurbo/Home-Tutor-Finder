@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTF - Search Tutors & Filter | Home Tutor Finder</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/js/htf-session.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        indigo: {
+                            900: '#1e1b4b',
+                            950: '#0f0e26',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .modal-backdrop { background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+    </style>
+</head>
+<body class="h-full font-sans text-slate-800 antialiased bg-slate-50 flex flex-col min-h-screen">
+
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <header class="w-full bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <a href="/" class="flex items-center gap-2.5 flex-shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white font-black text-lg shadow-md shadow-emerald-500/20">
+                    HTF
+                </div>
+                <div class="hidden sm:block">
+                    <h1 class="font-bold text-slate-900 text-base leading-tight tracking-tight">Home Tutor Finder</h1>
+                    <p class="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Top Tutor Network</p>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+                <a href="/" class="hover:text-emerald-600 transition-colors">Home</a>
+                <a href="/" class="text-emerald-600 font-bold flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Find Tutors
+                </a>
+                <a href="/tutor#jobs" title="Job board for tutors (login required)" class="hover:text-emerald-600 transition-colors flex items-center gap-1">
+                    <span>Tuition Jobs</span>
+                    <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">HOT</span>
+                </a>
+                <a href="/guardian" title="Post tuition jobs, hire tutors, chat (login required)" class="hover:text-emerald-600 transition-colors">For Guardians</a>
+            </nav>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileFilter()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Filters</span>
+                </button>
+
+                <div id="auth-actions" class="flex items-center gap-3">
+                    <a href="/login" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all">
+                        Log In
+                    </a>
+                    <a href="/login?view=register&role=tutor" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm shadow-emerald-600/30 transition-all">
+                        Register Tutor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="bg-slate-900 text-white py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-2">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>100% Verified Academic Tutors</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Find Qualified Home & Online Tutors in Bangladesh</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">Connect with verified experts from BUET, DU, DMC, NSU & top universities.</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3.5 text-center flex-shrink-0">
+                    <span class="block text-2xl font-black text-emerald-400" id="total-tutors-badge">–</span>
+                    <span class="text-[11px] text-slate-400 font-medium">Verified Active Tutors Available</span>
+                </div>
+            </div>
+
+            <!-- Global Search Box -->
+            <div class="relative max-w-3xl">
+                <i data-lucide="search" class="w-5 h-5 absolute left-4 top-3.5 text-slate-400"></i>
+                <input type="text" id="global-search-input" onkeyup="applyFilters()" placeholder="Search by Tutor Name, University (BUET, DU), Subject, or Area..." class="w-full pl-12 pr-28 py-3 bg-white text-slate-900 rounded-2xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-lg">
+                <button onclick="applyFilters()" class="absolute right-2 top-2 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-all">
+                    Search
+                </button>
+            </div>
+
+            <!-- Quick Tag Pills -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-slate-400 font-medium text-[11px]">Popular Searches:</span>
+                <button onclick="quickSearchTag('Math')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all text-[11px]">Mathematics</button>
+                <button onclick="quickSearchTag('Physics')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all text-[11px]">Physics</button>
+                <button onclick="quickSearchTag('Class 9-10')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all text-[11px]">Class 9-10 (SSC)</button>
+                <button onclick="quickSearchTag('HSC')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all text-[11px]">HSC</button>
+                <button onclick="quickSearchTag('BUET')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all text-[11px]">BUET Tutors</button>
+                <button onclick="quickSearchTag('Admission')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all text-[11px]">Admission Test</button>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+            <!-- ================= SIDEBAR FILTERS (LEFT COLUMN) ================= -->
+            <aside id="sidebar-filter-wrapper" class="hidden lg:block lg:col-span-1 space-y-6 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm h-fit">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2 text-slate-900 font-bold text-sm">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Filter Tutors</span>
+                    </div>
+                    <button onclick="resetFilters()" class="text-[11px] font-bold text-emerald-600 hover:underline">
+                        Reset All
+                    </button>
+                </div>
+
+                <!-- Filter Item 1: Verification Toggle -->
+                <div class="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>
+                        <span class="text-xs font-bold text-slate-800">Verified Only</span>
+                    </div>
+                    <input type="checkbox" id="filter-verified" onchange="applyFilters()" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" checked>
+                </div>
+
+                <!-- Filter Item 2: Location Selector -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">Location / Preferred Area</label>
+                    <select id="filter-location" onchange="applyFilters()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 font-medium">
+                        <option value="">All Locations (Dhaka & Nationwide)</option>
+                        <option value="Dhanmondi">Dhaka - Dhanmondi</option>
+                        <option value="Uttara">Dhaka - Uttara</option>
+                        <option value="Mirpur">Dhaka - Mirpur</option>
+                        <option value="Gulshan">Dhaka - Gulshan / Banani</option>
+                        <option value="Mohammadpur">Dhaka - Mohammadpur</option>
+                        <option value="Narayanganj">Narayanganj</option>
+                        <option value="Chittagong">Chittagong</option>
+                    </select>
+                </div>
+
+                <!-- Filter Item 3: Subject Category -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">Subject Category</label>
+                    <div class="space-y-1.5 text-xs max-h-40 overflow-y-auto pr-1">
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="Math" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> Mathematics
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="Physics" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> Physics
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="Chemistry" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> Chemistry
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="Biology" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> Biology
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="English" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> English
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="ICT" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> ICT / Programming
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="Accounting" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> Accounting
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="Economics" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> Economics
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700">
+                            <input type="checkbox" value="Bangla" class="filter-subject accent-emerald-600 rounded" onchange="applyFilters()"> Bangla
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Filter Item 4: Class / Grade Level -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">Class Level</label>
+                    <select id="filter-class" onchange="applyFilters()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 font-medium">
+                        <option value="">All Class Levels</option>
+                        <option value="Class 1-5">Primary (Play - Class 5)</option>
+                        <option value="Class 6-8">Junior (Class 6 - 8)</option>
+                        <option value="Class 9-10">SSC / Class 9-10</option>
+                        <option value="HSC">HSC / Class 11-12</option>
+                        <option value="O-Level">O-Level / A-Level</option>
+                        <option value="Admission">University Admission</option>
+                    </select>
+                </div>
+
+                <!-- Filter Item 5: Teaching Medium -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">Curriculum Medium</label>
+                    <div class="space-y-1.5 text-xs">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" value="Bangla Medium" class="filter-medium accent-emerald-600 rounded" onchange="applyFilters()"> Bangla Medium
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" value="English Version" class="filter-medium accent-emerald-600 rounded" onchange="applyFilters()"> English Version
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" value="English Medium" class="filter-medium accent-emerald-600 rounded" onchange="applyFilters()"> English Medium (Edexcel/Cambridge)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Filter Item 6: Teaching Mode -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">Teaching Mode</label>
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <label class="p-2 border rounded-xl flex items-center gap-1.5 cursor-pointer bg-slate-50 border-slate-200">
+                            <input type="radio" name="teaching_mode" value="all" class="accent-emerald-600" onchange="applyFilters()" checked> All
+                        </label>
+                        <label class="p-2 border rounded-xl flex items-center gap-1.5 cursor-pointer bg-slate-50 border-slate-200">
+                            <input type="radio" name="teaching_mode" value="In-Person" class="accent-emerald-600" onchange="applyFilters()"> In-Person
+                        </label>
+                        <label class="p-2 border rounded-xl flex items-center gap-1.5 cursor-pointer bg-slate-50 border-slate-200 col-span-2">
+                            <input type="radio" name="teaching_mode" value="Online" class="accent-emerald-600" onchange="applyFilters()"> Online Live Class
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Filter Item 7: Gender Preference -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">Tutor Gender</label>
+                    <div class="flex gap-2 text-xs">
+                        <button type="button" onclick="setGenderFilter('all')" id="gender-btn-all" class="flex-1 py-1.5 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 font-bold">Any</button>
+                        <button type="button" onclick="setGenderFilter('Male')" id="gender-btn-male" class="flex-1 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 font-medium">Male</button>
+                        <button type="button" onclick="setGenderFilter('Female')" id="gender-btn-female" class="flex-1 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 font-medium">Female</button>
+                    </div>
+                </div>
+
+                <!-- Filter Item 8: Price Slider -->
+                <div class="space-y-2 pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-slate-800">Max Salary (Monthly)</label>
+                        <span class="text-xs font-bold text-emerald-600" id="salary-val-display">৳25,000</span>
+                    </div>
+                    <input type="range" id="filter-salary" min="3000" max="25000" step="1000" value="25000" oninput="updateSalaryLabel(this.value); applyFilters();" class="w-full accent-emerald-600 cursor-pointer">
+                </div>
+
+                <!-- Filter Item 9: Rating -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">Minimum Rating</label>
+                    <select id="filter-rating" onchange="applyFilters()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 font-medium">
+                        <option value="0">Any Rating</option>
+                        <option value="4.5">4.5 Stars & Above ⭐</option>
+                        <option value="4.0">4.0 Stars & Above ⭐</option>
+                    </select>
+                </div>
+            </aside>
+
+            <!-- ================= MAIN RESULTS GRID (RIGHT 3 COLUMNS) ================= -->
+            <section class="lg:col-span-3 space-y-6">
+
+                <!-- Results Top Bar -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">
+                            Available Tutors (<span id="results-count-text">0</span>)
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Showing top vetted tutors matching your preference criteria</p>
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                        <!-- Sort Dropdown -->
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500 font-medium">Sort:</span>
+                            <select id="sort-select" onchange="applyFilters()" class="text-xs p-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 font-semibold text-slate-700">
+                                <option value="recommended">Recommended</option>
+                                <option value="rating_high">Highest Rated ⭐</option>
+                                <option value="price_low">Fee: Low to High</option>
+                                <option value="price_high">Fee: High to Low</option>
+                                <option value="experience">Most Tuition Experience</option>
+                            </select>
+                        </div>
+
+                        <!-- View Switcher -->
+                        <div class="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200/60">
+                            <button id="view-grid-btn" onclick="setViewMode('grid')" class="p-1.5 rounded-lg bg-white text-emerald-600 shadow-sm">
+                                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                            </button>
+                            <button id="view-list-btn" onclick="setViewMode('list')" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800">
+                                <i data-lucide="list" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tutor Cards Container -->
+                <div id="tutors-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Dynamic Tutor Cards Injected via JavaScript -->
+                </div>
+
+                <!-- Empty Results Indicator -->
+                <div id="no-results-box" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200 p-8 space-y-3">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="search-x" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-800">No matching tutors found</h4>
+                    <p class="text-xs text-slate-500 max-w-sm mx-auto">Try relaxing your filter options such as location, salary range, or teaching medium.</p>
+                    <button onclick="resetFilters()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow">
+                        Reset All Filters
+                    </button>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- TUTOR PROFILE QUICK VIEW MODAL -->
+    <div id="modal-profile-view" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="relative bg-slate-900 text-white p-6 rounded-t-3xl">
+                <button onclick="closeModal('modal-profile-view')" class="absolute top-4 right-4 p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="flex items-center gap-4">
+                    <div id="modal-tutor-img"></div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="modal-tutor-name" class="text-lg font-bold"></h3>
+                            <span id="modal-tutor-badge"><i data-lucide="badge-check" class="w-4 h-4 text-emerald-400"></i></span>
+                        </div>
+                        <p id="modal-tutor-varsity" class="text-xs text-emerald-300 font-semibold"></p>
+                        <p id="modal-tutor-location" class="text-xs text-slate-400 mt-1 flex items-center gap-1">
+                            <i data-lucide="map-pin" class="w-3 h-3"></i> <span></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-5 text-xs">
+                <div>
+                    <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-1">About / Tutor Bio</h4>
+                    <p id="modal-tutor-bio" class="text-slate-600 leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <span class="text-slate-500 font-medium block">Monthly Fee Expectation</span>
+                        <span id="modal-tutor-fee" class="font-bold text-slate-900 text-sm"></span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 font-medium block">Rating & Tuitions</span>
+                        <span id="modal-tutor-stats" class="font-bold text-slate-900 text-sm"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Taught Subjects</h4>
+                    <div id="modal-tutor-subjects" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Verified Credentials</h4>
+                    <div id="modal-tutor-credentials" class="flex items-center gap-3"></div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex gap-3">
+                    <button onclick="openDemoBookingModalFromView()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all">
+                        Book Free 2-Day Demo
+                    </button>
+                    <button onclick="messageTutor()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-all flex items-center gap-1.5">
+                        <i data-lucide="message-square" class="w-4 h-4"></i>
+                        <span>Send Message</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOK DEMO CLASS MODAL -->
+    <div id="modal-demo-booking" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Book a Free Demo Class</h3>
+                    <p id="demo-tutor-name" class="text-[11px] text-emerald-700 font-semibold"></p>
+                </div>
+                <button onclick="closeModal('modal-demo-booking')" class="p-1 rounded-lg text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleDemoSubmit(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Demo Date</label>
+                        <input type="date" id="demo-date" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Time Slot (1 hour)</label>
+                        <select id="demo-time" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                            <option>10:00 AM</option><option>11:30 AM</option><option>3:00 PM</option><option>4:00 PM</option>
+                            <option selected>5:30 PM</option><option>7:00 PM</option><option>8:30 PM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Class Mode</label>
+                    <select id="demo-mode" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                        <option value="Home Tutoring">Home Tutoring (at your address)</option>
+                        <option value="Online 1-on-1">Online 1-on-1 (tutor shares a link)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Note for the Tutor (optional)</label>
+                    <input type="text" id="demo-notes" maxlength="200" placeholder="e.g. Class 10 student, weak in algebra" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                </div>
+                <p class="text-[10px] text-slate-400">The tutor's schedule is checked for clashes. You and the tutor both get a notification.</p>
+
+                <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all">
+                    Confirm Demo Booking
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        //  Public "Search Tutors" page - data comes from the HTF database
+        //  (GET /api/public/tutors). Booking a demo needs a guardian login.
+        // =====================================================================
+        let tutorData = [];
+        let currentUser = null;          // logged-in user (if any)
+        let currentGender = 'all';
+        let currentViewMode = 'grid';    // 'grid' or 'list'
+        let selectedTutorForDemo = null;
+
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const initials = name => String(name || '').replace(/^(Dr|Mr|Mrs|Ms)\.?\s+/i, '').split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase();
+        const AVATAR_COLORS = ['from-emerald-500 to-teal-400', 'from-sky-500 to-indigo-400', 'from-amber-500 to-orange-400', 'from-fuchsia-500 to-pink-400', 'from-violet-500 to-purple-400'];
+        const avatarHtml = (t, size) => `<div class="${size} rounded-xl bg-gradient-to-tr ${AVATAR_COLORS[t.id % AVATAR_COLORS.length]} text-white font-black flex items-center justify-center">${esc(initials(t.name))}</div>`;
+        const money = n => `৳${Number(n || 0).toLocaleString()}`;
+        const ratingText = t => t.reviewsCount ? t.rating.toFixed(1) : 'New';
+
+        // ---------- Loading ----------
+        async function loadTutors() {
+            try {
+                const [tutors, stats] = await Promise.all([
+                    HTF.request('/api/public/tutors'),
+                    HTF.request('/api/public/stats'),
+                ]);
+                tutorData = tutors;
+                document.getElementById('total-tutors-badge').innerText = stats.verifiedTutors;
+                fillLocationOptions();
+                applyFilters();
+            } catch (err) {
+                document.getElementById('tutors-container').innerHTML =
+                    `<div class="col-span-full p-6 bg-white rounded-2xl border border-red-200 text-xs text-red-600">Could not load tutors: ${esc(err.message)}. Is the server running (npm start)?</div>`;
+            }
+        }
+
+        // Location dropdown is built from the areas tutors actually serve
+        function fillLocationOptions() {
+            const select = document.getElementById('filter-location');
+            const areas = new Set();
+            tutorData.forEach(t => {
+                if (t.location) areas.add(t.location.trim());
+                t.areas.split(',').map(a => a.trim()).filter(Boolean).forEach(a => areas.add(a));
+            });
+            select.innerHTML = '<option value="">All Locations (Dhaka & Nationwide)</option>' +
+                [...areas].sort().map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+        }
+
+        // Show "My Portal" instead of Log In / Register when already signed in
+        async function loadSession() {
+            currentUser = await HTF.me();
+            if (!currentUser) return;
+            document.getElementById('auth-actions').innerHTML = `
+                <span class="hidden md:inline text-xs text-slate-500">Hi, <b class="text-slate-800">${esc(currentUser.fullName)}</b></span>
+                <a href="${esc(currentUser.home)}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">My Portal</a>
+                <button onclick="HTF.logout()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold">Log Out</button>`;
+        }
+
+        // ---------- Filtering ----------
+        function applyFilters() {
+            const searchQuery = document.getElementById('global-search-input').value.toLowerCase().trim();
+            const verifiedOnly = document.getElementById('filter-verified').checked;
+            const location = document.getElementById('filter-location').value.toLowerCase();
+            const classLevel = document.getElementById('filter-class').value.toLowerCase();
+            const maxSalary = parseInt(document.getElementById('filter-salary').value);
+            const minRating = parseFloat(document.getElementById('filter-rating').value);
+            const teachingMode = document.querySelector('input[name="teaching_mode"]:checked').value;
+            const sortMode = document.getElementById('sort-select').value;
+
+            const selectedSubjects = Array.from(document.querySelectorAll('.filter-subject:checked')).map(cb => cb.value.toLowerCase());
+            const selectedMediums = Array.from(document.querySelectorAll('.filter-medium:checked')).map(cb => cb.value);
+
+            let filtered = tutorData.filter(tutor => {
+                if (verifiedOnly && !tutor.verified) return false;
+
+                if (searchQuery) {
+                    const haystack = [tutor.name, tutor.university, tutor.location, tutor.areas, tutor.classLevels, ...tutor.subjects]
+                        .join(' ').toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
+
+                if (location && !`${tutor.location}, ${tutor.areas}`.toLowerCase().includes(location)) return false;
+                if (classLevel && !tutor.classLevels.toLowerCase().includes(classLevel)) return false;
+                if (currentGender !== 'all' && tutor.gender !== currentGender) return false;
+                if (tutor.monthlySalary > maxSalary) return false;
+                if (minRating > 0 && (!tutor.reviewsCount || tutor.rating < minRating)) return false;
+                // "Both" tutors match either mode
+                if (teachingMode !== 'all' && tutor.teachingMode !== teachingMode && tutor.teachingMode !== 'Both') return false;
+
+                // Subject checkboxes match by keyword (e.g. "math" matches Higher Math & General Math)
+                if (selectedSubjects.length && !selectedSubjects.some(sub => tutor.subjects.some(s => s.toLowerCase().includes(sub)))) return false;
+                if (selectedMediums.length && !selectedMediums.some(med => tutor.mediums.includes(med))) return false;
+                return true;
+            });
+
+            if (sortMode === 'rating_high') filtered.sort((a, b) => b.rating - a.rating);
+            if (sortMode === 'price_low') filtered.sort((a, b) => a.monthlySalary - b.monthlySalary);
+            if (sortMode === 'price_high') filtered.sort((a, b) => b.monthlySalary - a.monthlySalary);
+            if (sortMode === 'experience') filtered.sort((a, b) => (b.tuitionsDone - a.tuitionsDone) || (b.experience - a.experience));
+
+            renderTutorsList(filtered);
+        }
+
+        function renderTutorsList(list) {
+            const container = document.getElementById('tutors-container');
+            const noResults = document.getElementById('no-results-box');
+            document.getElementById('results-count-text').innerText = list.length;
+
+            if (list.length === 0) {
+                container.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            container.className = currentViewMode === 'grid'
+                ? "grid grid-cols-1 md:grid-cols-2 gap-5"
+                : "flex flex-col gap-4";
+
+            container.innerHTML = list.map(tutor => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-all space-y-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="relative">
+                                    ${avatarHtml(tutor, 'w-12 h-12 text-sm')}
+                                    ${tutor.verified ? '<span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5"></span>' : ''}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <h4 class="font-bold text-slate-900 text-sm">${esc(tutor.name)}</h4>
+                                        ${tutor.verified ? '<i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>' : '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[9px] font-bold border border-amber-200">Verification pending</span>'}
+                                    </div>
+                                    <p class="text-[11px] font-semibold text-emerald-700">${esc(tutor.university)}</p>
+                                    <p class="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
+                                        <i data-lucide="map-pin" class="w-3 h-3"></i> ${esc(tutor.location)} • ${esc(tutor.teachingMode)}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right flex-shrink-0">
+                                <div class="flex items-center gap-1 text-amber-500 font-bold text-xs justify-end">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
+                                    <span>${ratingText(tutor)}</span>
+                                </div>
+                                <span class="text-[10px] text-slate-400 block">${tutor.reviewsCount} reviews</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-600 mt-3 line-clamp-2">${esc(tutor.bio || 'This tutor has not written a bio yet.')}</p>
+
+                        <div class="mt-3 flex flex-wrap gap-1">
+                            ${tutor.subjects.map(s => `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200/60">${esc(s)}</span>`).join(' ')}
+                        </div>
+                        ${tutor.classLevels ? `<p class="text-[10px] text-slate-400 mt-2">Classes: ${esc(tutor.classLevels)}</p>` : ''}
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block font-medium">Monthly Expected</span>
+                            <span class="text-xs font-black text-slate-900">${money(tutor.monthlySalary)}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openProfileModal(${tutor.id})" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-all">
+                                Profile
+                            </button>
+                            <button onclick="openDemoBookingModal(${tutor.id})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm transition-all">
+                                Book Demo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function setGenderFilter(gender) {
+            currentGender = gender;
+            ['all', 'male', 'female'].forEach(g => {
+                const btn = document.getElementById(`gender-btn-${g}`);
+                btn.className = g === gender.toLowerCase()
+                    ? "flex-1 py-1.5 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 font-bold"
+                    : "flex-1 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 font-medium";
+            });
+            applyFilters();
+        }
+
+        function updateSalaryLabel(val) {
+            document.getElementById('salary-val-display').innerText = `৳${parseInt(val).toLocaleString()}`;
+        }
+
+        function quickSearchTag(tag) {
+            document.getElementById('global-search-input').value = tag;
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById('global-search-input').value = '';
+            document.getElementById('filter-verified').checked = true;
+            document.getElementById('filter-location').value = '';
+            document.getElementById('filter-class').value = '';
+            document.getElementById('filter-salary').value = 25000;
+            updateSalaryLabel(25000);
+            document.getElementById('filter-rating').value = 0;
+            document.querySelector('input[name="teaching_mode"][value="all"]').checked = true;
+            document.querySelectorAll('.filter-subject').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.filter-medium').forEach(cb => cb.checked = false);
+            setGenderFilter('all');
+        }
+
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            document.getElementById('view-grid-btn').className = mode === 'grid'
+                ? "p-1.5 rounded-lg bg-white text-emerald-600 shadow-sm"
+                : "p-1.5 rounded-lg text-slate-500 hover:text-slate-800";
+            document.getElementById('view-list-btn').className = mode === 'list'
+                ? "p-1.5 rounded-lg bg-white text-emerald-600 shadow-sm"
+                : "p-1.5 rounded-lg text-slate-500 hover:text-slate-800";
+            applyFilters();
+        }
+
+        // ---------- Profile modal ----------
+        function openProfileModal(id) {
+            const tutor = tutorData.find(t => t.id === id);
+            if (!tutor) return;
+            selectedTutorForDemo = tutor;
+
+            document.getElementById('modal-tutor-img').outerHTML =
+                `<div id="modal-tutor-img">${avatarHtml(tutor, 'w-16 h-16 text-xl border-2 border-emerald-400')}</div>`;
+            document.getElementById('modal-tutor-name').innerText = tutor.name;
+            document.getElementById('modal-tutor-badge').classList.toggle('hidden', !tutor.verified);
+            document.getElementById('modal-tutor-varsity').innerText = tutor.university;
+            document.querySelector('#modal-tutor-location span').innerText = `${tutor.location} (${tutor.teachingMode})${tutor.areas ? ' • Areas: ' + tutor.areas : ''}`;
+            document.getElementById('modal-tutor-bio').innerText = tutor.bio || 'This tutor has not written a bio yet.';
+            document.getElementById('modal-tutor-fee').innerText = `${money(tutor.monthlySalary)} / Month`;
+            document.getElementById('modal-tutor-stats').innerText =
+                `⭐ ${ratingText(tutor)} (${tutor.reviewsCount} Reviews) • ${tutor.tuitionsDone} Hired • ${tutor.experience || 0} yrs exp.`;
+            document.getElementById('modal-tutor-subjects').innerHTML =
+                tutor.subjects.map(s => `<span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-bold">${esc(s)}</span>`).join(' ') +
+                (tutor.mediums.length ? `<span class="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold">${esc(tutor.mediums.join(', '))}</span>` : '');
+            document.getElementById('modal-tutor-credentials').innerHTML = tutor.verified ? `
+                <div class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 flex items-center gap-2 text-emerald-800 font-medium">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Identity documents checked by the HTF admin team</span>
+                </div>` : `
+                <div class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/50 flex items-center gap-2 text-amber-800 font-medium">
+                    <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+                    <span>Verification not completed yet</span>
+                </div>`;
+
+            document.getElementById('modal-profile-view').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // ---------- Demo booking (guardians only) ----------
+        function requireGuardian(action) {
+            if (!currentUser) {
+                showToast(`Please log in as a guardian to ${action}.`, 'info');
+                setTimeout(() => { location.href = '/login?next=' + encodeURIComponent('/'); }, 900);
+                return false;
+            }
+            if (currentUser.role !== 'guardian') {
+                showToast(`Only guardian accounts can ${action}. You are logged in as ${currentUser.role}.`, 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function openDemoBookingModal(id) {
+            selectedTutorForDemo = tutorData.find(t => t.id === id);
+            if (!selectedTutorForDemo || !requireGuardian('book a demo class')) return;
+            const t = selectedTutorForDemo;
+            document.getElementById('demo-tutor-name').innerText = `${t.name} • ${t.teachingMode}`;
+            const dateInput = document.getElementById('demo-date');
+            const tomorrow = new Date(Date.now() + 86400000);
+            const pad = n => String(n).padStart(2, '0');
+            dateInput.min = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+            if (!dateInput.value || dateInput.value < dateInput.min) dateInput.value = dateInput.min;
+            const mode = document.getElementById('demo-mode');
+            mode.value = t.teachingMode === 'Online' ? 'Online 1-on-1' : 'Home Tutoring';
+            [...mode.options].forEach(o => {
+                o.disabled = (t.teachingMode === 'Online' && o.value === 'Home Tutoring') || (t.teachingMode === 'In-Person' && o.value === 'Online 1-on-1');
+            });
+            document.getElementById('modal-demo-booking').classList.remove('hidden');
+        }
+
+        function openDemoBookingModalFromView() {
+            closeModal('modal-profile-view');
+            if (selectedTutorForDemo) openDemoBookingModal(selectedTutorForDemo.id);
+        }
+
+        function messageTutor() {
+            if (!requireGuardian('message tutors')) return;
+            location.href = '/guardian#messages/' + selectedTutorForDemo.id;
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        async function handleDemoSubmit(e) {
+            e.preventDefault();
+            const btn = e.submitter || e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            try {
+                await HTF.request('/api/guardian/demos', {
+                    method: 'POST',
+                    body: {
+                        tutorId: selectedTutorForDemo.id,
+                        date: document.getElementById('demo-date').value,
+                        timeSlot: document.getElementById('demo-time').value,
+                        mode: document.getElementById('demo-mode').value,
+                        notes: document.getElementById('demo-notes').value,
+                    },
+                });
+                closeModal('modal-demo-booking');
+                e.target.reset();
+                showToast(`Demo booked with ${selectedTutorForDemo.name}! See it in your Guardian Portal.`, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function toggleMobileFilter() {
+            document.getElementById('sidebar-filter-wrapper').classList.toggle('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bg = 'bg-slate-800 text-white';
+            if (type === 'success') bg = 'bg-emerald-600 text-white';
+            if (type === 'error') bg = 'bg-red-600 text-white';
+
+            toast.className = `px-4 py-2.5 rounded-xl shadow-xl ${bg} text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300 max-w-sm`;
+            const span = document.createElement('span');
+            span.textContent = message;
+            toast.appendChild(span);
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 4000);
+        }
+
+        window.onload = function() {
+            lucide.createIcons();
+            loadSession();
+            loadTutors();
+        };
+    </script>
+</body>
+</html>

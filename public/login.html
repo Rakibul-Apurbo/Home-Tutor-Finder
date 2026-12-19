@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTF - Home Tutor Finder | Account Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/js/htf-session.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        indigo: {
+                            900: '#1e1b4b',
+                            950: '#0f0e26',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .step-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="h-full font-sans text-slate-800 antialiased bg-slate-50 flex flex-col justify-between min-h-screen">
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Navbar -->
+    <header class="w-full bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="/" class="flex items-center gap-3 cursor-pointer" title="Back to Search Tutors">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-emerald-500/20">
+                    HTF
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 tracking-wide text-base leading-tight">Home Tutor Finder</h1>
+                    <p class="text-[11px] text-emerald-600 font-semibold">Authentication Portal</p>
+                </div>
+            </a>
+
+            <!-- Top Switch Buttons -->
+            <div class="flex items-center gap-2 text-xs font-semibold">
+                <a href="/" class="hidden sm:inline-block px-4 py-2 rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100">Browse Tutors</a>
+                <button onclick="switchView('login')" id="top-btn-login" class="px-4 py-2 rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                    Log In
+                </button>
+                <button onclick="switchView('register')" id="top-btn-register" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-all shadow-sm shadow-emerald-600/30">
+                    Sign Up
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div class="w-full max-w-xl">
+
+            <!-- ================= VIEW 1: LOGIN PAGE ================= -->
+            <div id="view-login" class="auth-card bg-white rounded-2xl border border-slate-200/80 shadow-xl p-6 sm:p-8 space-y-6">
+                <div class="text-center space-y-1.5">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mb-2">
+                        <i data-lucide="log-in" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Welcome Back to HTF</h2>
+                    <p class="text-xs text-slate-500">Sign in to access your parent dashboard or tutor workspace</p>
+                </div>
+
+                <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email or Phone Number</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                            </span>
+                            <input type="text" required id="login-email" placeholder="e.g. zonayet@nsu.ac.bd or 01700000000" class="w-full text-xs pl-9 pr-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700">Password</label>
+                            <a href="#" onclick="showToast('Password reset link sent to registered email', 'info')" class="text-[11px] font-semibold text-emerald-600 hover:underline">Forgot password?</a>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="lock" class="w-4 h-4"></i>
+                            </span>
+                            <input type="password" required id="login-password" placeholder="••••••••" class="w-full text-xs pl-9 pr-10 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="login-remember" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                            <span>Remember me on this device</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                        <span>Log In to Account</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- Sample accounts from db/seed.sql (password: password123) -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1.5">
+                    <p class="font-semibold text-slate-700">Demo accounts <span class="font-normal text-slate-500">(password <code class="font-mono">password123</code>) - click to fill:</span></p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="fillDemo('rehana@example.com')" class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-emerald-400">Guardian: rehana@example.com</button>
+                        <button type="button" onclick="fillDemo('apurbo@example.com')" class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-emerald-400">Tutor: apurbo@example.com</button>
+                        <button type="button" onclick="fillDemo('admin@htf.com')" class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-emerald-400">Admin: admin@htf.com</button>
+                    </div>
+                </div>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-[11px] text-slate-400 uppercase font-semibold">Or continue with</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="showToast('Google login initialized...', 'info')" class="py-2.5 px-3 border border-slate-200 hover:bg-slate-50 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 transition-all">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+                        <span>Google</span>
+                    </button>
+                    <button onclick="showToast('Facebook login initialized...', 'info')" class="py-2.5 px-3 border border-slate-200 hover:bg-slate-50 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 transition-all">
+                        <svg class="w-4 h-4" fill="#1877F2" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        <span>Facebook</span>
+                    </button>
+                </div>
+
+                <p class="text-center text-xs text-slate-500">
+                    Don't have an HTF account? 
+                    <button onclick="switchView('register')" class="font-bold text-emerald-600 hover:underline">Create Account</button>
+                </p>
+            </div>
+
+            <!-- ================= VIEW 2: REGISTRATION / SIGN UP ================= -->
+            <div id="view-register" class="auth-card hidden bg-white rounded-2xl border border-slate-200/80 shadow-xl p-6 sm:p-8 space-y-6">
+                <div class="text-center space-y-1.5">
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Create HTF Account</h2>
+                    <p class="text-xs text-slate-500">Select your role to get started with Bangladesh's top tutor platform</p>
+                </div>
+
+                <!-- Role Switcher Toggle Buttons -->
+                <div class="bg-slate-100 p-1.5 rounded-xl grid grid-cols-2 gap-1 border border-slate-200/60">
+                    <button type="button" onclick="selectRole('student')" id="role-btn-student" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-sm">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                        <span>Student / Parent</span>
+                    </button>
+                    <button type="button" onclick="selectRole('tutor')" id="role-btn-tutor" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-800">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        <span>Tutor / Educator</span>
+                    </button>
+                </div>
+
+                <!-- Registration Multi-Step Form -->
+                <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="space-y-4">
+                    
+                    <!-- Basic Information (Common to both) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                            <input type="text" required id="reg-name" placeholder="e.g. Zonayet Hossain" class="w-full text-xs px-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+                            <input type="tel" required id="reg-phone" placeholder="017XXXXXXXX" class="w-full text-xs px-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                        <input type="email" required id="reg-email" placeholder="zonayet@example.com" class="w-full text-xs px-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                            <input type="password" required id="reg-password" placeholder="Min 8 chars" class="w-full text-xs px-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">City / Area</label>
+                            <input type="text" required id="reg-location" placeholder="e.g. Dhanmondi, Dhaka" class="w-full text-xs px-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Role-Based Extra Fields: Tutor Fields -->
+                    <div id="tutor-extra-fields" class="space-y-4 pt-2 border-t border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Tutor Professional & Academic Details</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">University / Institute</label>
+                                <input type="text" id="reg-university" placeholder="e.g. BUET / DU / NSU" class="w-full text-xs px-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Department / Subject</label>
+                                <input type="text" id="reg-dept" placeholder="e.g. Computer Science / Physics" class="w-full text-xs px-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Taught Subjects</label>
+                            <input type="text" id="reg-subjects" placeholder="e.g. Higher Math, Physics, Chemistry, ICT" class="w-full text-xs px-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
+                        </div>
+
+                        <!-- Tutor Document Upload Inputs -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold text-slate-800">Credential Verification Documents</label>
+                                <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded">Required for Badge</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">1. National ID (NID) / Passport Copy</label>
+                                <input type="file" id="file-nid" class="w-full text-xs p-1.5 bg-white border border-slate-200 rounded-lg text-slate-500 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">2. University Student ID / Academic Certificate</label>
+                                <input type="file" id="file-idcard" class="w-full text-xs p-1.5 bg-white border border-slate-200 rounded-lg text-slate-500 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-2 pt-1">
+                        <input type="checkbox" required id="terms-check" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <label for="terms-check" class="text-xs text-slate-600 leading-tight">
+                            I agree to the <a href="#" class="text-emerald-600 underline font-medium">Terms of Service</a> and <a href="#" class="text-emerald-600 underline font-medium">Privacy Policy</a> of HTF Bangladesh.
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                        <span>Register & Proceed to Verification</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <p class="text-center text-xs text-slate-500">
+                    Already have an account? 
+                    <button onclick="switchView('login')" class="font-bold text-emerald-600 hover:underline">Sign In</button>
+                </p>
+            </div>
+
+            <!-- ================= VIEW 3: VERIFICATION PAGE ================= -->
+            <div id="view-verification" class="auth-card hidden bg-white rounded-2xl border border-slate-200/80 shadow-xl p-6 sm:p-8 space-y-6">
+                <div class="text-center space-y-1.5">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mb-2">
+                        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Account Verification</h2>
+                    <p class="text-xs text-slate-500">Complete SMS OTP verification and view document review status</p>
+                </div>
+
+                <!-- OTP Input Section -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-4 text-center">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700">Enter 4-Digit Code Sent via SMS</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5" id="otp-sent-number">Sent to +880 17XXXXXX89</p>
+                    </div>
+
+                    <!-- Demo mode: no SMS gateway yet, so the server returns the code to show here -->
+                    <div id="otp-demo-hint" class="hidden text-[11px] bg-sky-50 border border-sky-200 text-sky-800 rounded-lg px-3 py-2"></div>
+
+                    <div class="flex justify-center gap-2 sm:gap-3" id="otp-inputs-container">
+                        <input type="text" maxlength="4" inputmode="numeric" autocomplete="one-time-code" class="otp-box w-12 h-12 text-center text-lg font-bold bg-white border border-slate-300 rounded-xl focus:border-emerald-500 focus:outline-none shadow-sm" oninput="handleOtpInput(this, 0)" onkeydown="handleOtpKeydown(event, 0)">
+                        <input type="text" maxlength="4" inputmode="numeric" autocomplete="one-time-code" class="otp-box w-12 h-12 text-center text-lg font-bold bg-white border border-slate-300 rounded-xl focus:border-emerald-500 focus:outline-none shadow-sm" oninput="handleOtpInput(this, 1)" onkeydown="handleOtpKeydown(event, 1)">
+                        <input type="text" maxlength="4" inputmode="numeric" autocomplete="one-time-code" class="otp-box w-12 h-12 text-center text-lg font-bold bg-white border border-slate-300 rounded-xl focus:border-emerald-500 focus:outline-none shadow-sm" oninput="handleOtpInput(this, 2)" onkeydown="handleOtpKeydown(event, 2)">
+                        <input type="text" maxlength="4" inputmode="numeric" autocomplete="one-time-code" class="otp-box w-12 h-12 text-center text-lg font-bold bg-white border border-slate-300 rounded-xl focus:border-emerald-500 focus:outline-none shadow-sm" oninput="handleOtpInput(this, 3)" onkeydown="handleOtpKeydown(event, 3)">
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-500 px-2">
+                        <span id="otp-timer" class="font-medium">Resend in <strong class="text-slate-800">00:45</strong></span>
+                        <button onclick="resendOtpCode()" id="btn-resend-otp" disabled class="font-bold text-emerald-600 disabled:text-slate-400 hover:underline">Resend OTP</button>
+                    </div>
+
+                    <button onclick="verifyOtpCode()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow transition-all">
+                        Confirm OTP Code
+                    </button>
+                </div>
+
+                <!-- Document Review Status Card (Show for Tutors) -->
+                <div id="verif-doc-status-card" class="bg-emerald-50/60 border border-emerald-200/80 p-4 rounded-2xl space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 id="verif-doc-title" class="text-xs font-bold text-emerald-900">Document Upload Received</h4>
+                            <p id="verif-doc-subtitle" class="text-[11px] text-emerald-700">NID and University ID are under manual review by HTF Admin.</p>
+                        </div>
+                    </div>
+                    <!-- Filled from the database (tutor_documents table) -->
+                    <div id="verif-doc-list" class="bg-white/80 p-3 rounded-xl divide-y divide-slate-100 text-xs"></div>
+                </div>
+
+                <div class="pt-2">
+                    <button onclick="finishVerification()" id="btn-enter-dashboard" class="w-full py-3 bg-indigo-950 hover:bg-indigo-900 text-white font-semibold text-xs rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="btn-enter-dashboard-label">Enter Dashboard Workspace</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        <p>© 2026 Home Tutor Finder (HTF) Bangladesh • All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        let currentRole = 'student'; // 'student' or 'tutor'
+        let timerInterval = null;
+
+        // ================= BACKEND CONNECTION =================
+        // The page is served by the HTF server (npm start -> http://localhost:3006/login).
+        // Token storage + fetch helpers live in /js/htf-session.js (shared by every page).
+        let pendingUserId = null;   // user waiting for OTP confirmation
+        let otpVerified = false;    // true once the OTP was accepted
+        let rememberDevice = false;
+        let verifiedUser = null;    // user returned by the server after the OTP
+
+        function api(path, { method = 'GET', body } = {}) {
+            return HTF.request(path, { method, body, allow401: true });
+        }
+
+        function fillDemo(email) {
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = 'password123';
+        }
+
+        // Where to go after logging in: the ?next= page if it belongs to this role, else the role's portal
+        function destinationFor(user) {
+            const next = new URLSearchParams(location.search).get('next') || '';
+            return next.startsWith(user.home) ? next : user.home;
+        }
+
+        // Disable a form's submit button while a request is running.
+        async function withBusyButton(button, busyText, task) {
+            const original = button.innerHTML;
+            button.disabled = true;
+            button.classList.add('opacity-70', 'cursor-wait');
+            button.innerHTML = `<span>${busyText}</span>`;
+            try {
+                return await task();
+            } finally {
+                button.disabled = false;
+                button.classList.remove('opacity-70', 'cursor-wait');
+                button.innerHTML = original;
+                lucide.createIcons();
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        const STATUS_BADGES = {
+            pending: ['Pending Admin Review', 'bg-amber-100 text-amber-800'],
+            approved: ['Approved', 'bg-emerald-100 text-emerald-800'],
+            rejected: ['Rejected - re-upload needed', 'bg-red-100 text-red-700'],
+        };
+
+        // Documents come from verification_requests + verification_documents
+        function renderDocumentList(containerId, documents) {
+            const rows = documents.map(doc => {
+                const [label, cls] = STATUS_BADGES[doc.status] || ['Unknown', 'bg-slate-100 text-slate-600'];
+                return `<div class="py-2 first:pt-0 last:pb-0 flex justify-between items-center gap-2">
+                            <span class="text-slate-600 font-medium">${escapeHtml(doc.type)}<span class="block text-[10px] text-slate-400 font-normal">${escapeHtml(doc.fileName)}</span></span>
+                            <span class="text-[10px] font-bold ${cls} px-2 py-0.5 rounded whitespace-nowrap">${label}</span>
+                        </div>`;
+            });
+            document.getElementById(containerId).innerHTML = rows.join('')
+                || '<div class="py-1 text-slate-500">No documents yet - you can upload them later from Tutor Workspace → ID Verification.</div>';
+        }
+
+        // Prepare the verification screen with the data the server sent back.
+        function openVerification(data) {
+            pendingUserId = data.userId;
+            otpVerified = false;
+            document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+            document.getElementById('otp-sent-number').innerText = `Sent to ${data.phoneMasked}`;
+
+            const hint = document.getElementById('otp-demo-hint');
+            if (data.devOtp) {
+                hint.innerHTML = `<strong>Demo mode:</strong> no SMS gateway connected - your code is <strong class="tracking-widest">${escapeHtml(data.devOtp)}</strong>`;
+                hint.classList.remove('hidden');
+            } else {
+                hint.classList.add('hidden');
+            }
+
+            const docStatusCard = document.getElementById('verif-doc-status-card');
+            if (data.role === 'tutor') {
+                const docs = data.documents || [];
+                document.getElementById('verif-doc-title').textContent = docs.length ? 'Document Upload Received' : 'No Documents Uploaded Yet';
+                document.getElementById('verif-doc-subtitle').textContent = docs.length
+                    ? 'Your documents are reviewed manually by an HTF Admin.'
+                    : 'Upload your NID and University ID to earn the verified tutor badge.';
+                renderDocumentList('verif-doc-list', docs);
+                docStatusCard.classList.remove('hidden');
+            } else {
+                docStatusCard.classList.add('hidden');
+            }
+
+            switchView('verification');
+            startOtpTimer();
+            document.querySelector('.otp-box').focus();
+        }
+
+        // Switch between major views: 'login', 'register', 'verification'
+        function switchView(viewName) {
+            document.querySelectorAll('.auth-card').forEach(el => el.classList.add('hidden'));
+            
+            const targetView = document.getElementById(`view-${viewName}`);
+            if (targetView) targetView.classList.remove('hidden');
+
+            // Toggle active header buttons
+            const btnLogin = document.getElementById('top-btn-login');
+            const btnRegister = document.getElementById('top-btn-register');
+
+            if (viewName === 'login') {
+                btnLogin.classList.add('bg-slate-100', 'text-slate-900');
+                btnRegister.classList.remove('bg-emerald-700');
+            } else if (viewName === 'register') {
+                btnLogin.classList.remove('bg-slate-100', 'text-slate-900');
+                btnRegister.classList.add('bg-emerald-700');
+            }
+
+            lucide.createIcons();
+        }
+
+        // Role Selector during Registration
+        function selectRole(role) {
+            currentRole = role;
+            const btnStudent = document.getElementById('role-btn-student');
+            const btnTutor = document.getElementById('role-btn-tutor');
+            const tutorFields = document.getElementById('tutor-extra-fields');
+
+            if (role === 'student') {
+                btnStudent.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-sm";
+                btnTutor.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-800";
+                tutorFields.classList.add('hidden');
+            } else {
+                btnTutor.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-sm";
+                btnStudent.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-800";
+                tutorFields.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // Handle Login Submission -> POST /api/auth/login
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            rememberDevice = document.getElementById('login-remember').checked;
+
+            await withBusyButton(e.submitter || e.target.querySelector('[type=submit]'), 'Checking...', async () => {
+                try {
+                    const data = await api('/api/auth/login', { method: 'POST', body: { identifier, password } });
+                    showToast(`Welcome back, ${data.fullName}! Enter the OTP to continue.`, 'success');
+                    document.getElementById('login-password').value = '';
+                    openVerification(data);
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            });
+        }
+
+        // Handle Registration Submission -> POST /api/auth/register (multipart, includes documents)
+        async function handleRegistrationSubmit(e) {
+            e.preventDefault();
+            const form = new FormData();
+            form.append('role', currentRole);
+            form.append('fullName', document.getElementById('reg-name').value);
+            form.append('phone', document.getElementById('reg-phone').value);
+            form.append('email', document.getElementById('reg-email').value);
+            form.append('password', document.getElementById('reg-password').value);
+            form.append('location', document.getElementById('reg-location').value);
+
+            if (currentRole === 'tutor') {
+                form.append('university', document.getElementById('reg-university').value);
+                form.append('department', document.getElementById('reg-dept').value);
+                form.append('subjects', document.getElementById('reg-subjects').value);
+                const nid = document.getElementById('file-nid').files[0];
+                const idcard = document.getElementById('file-idcard').files[0];
+                if (nid) form.append('nid', nid);
+                if (idcard) form.append('idcard', idcard);
+            }
+
+            await withBusyButton(e.submitter || e.target.querySelector('[type=submit]'), 'Creating account...', async () => {
+                try {
+                    const data = await api('/api/auth/register', { method: 'POST', body: form });
+                    showToast(`Registration successful for ${data.fullName}! Please verify OTP.`, 'success');
+                    document.getElementById('registration-form').reset();
+                    selectRole(currentRole);
+                    openVerification(data);
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            });
+        }
+
+        // OTP Timer logic
+        function startOtpTimer() {
+            let seconds = 45;
+            const timerEl = document.getElementById('otp-timer');
+            const resendBtn = document.getElementById('btn-resend-otp');
+            resendBtn.disabled = true;
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.innerHTML = `Didn't receive code?`;
+                    resendBtn.disabled = false;
+                } else {
+                    timerEl.innerHTML = `Resend in <strong class="text-slate-800">00:${seconds < 10 ? '0' + seconds : seconds}</strong>`;
+                }
+            }, 1000);
+        }
+
+        // Keeps one digit per box; typing fast or pasting "1234" fills the following boxes.
+        function handleOtpInput(input, index) {
+            const boxes = document.querySelectorAll('.otp-box');
+            const digits = input.value.replace(/\D/g, '');
+            input.value = '';
+            let i = index;
+            for (const d of digits) {
+                if (i >= boxes.length) break;
+                boxes[i++].value = d;
+            }
+            if (digits) boxes[Math.min(i, boxes.length - 1)].focus();
+            if (digits && i >= boxes.length) verifyOtpCode(); // all 4 digits entered
+        }
+
+        function handleOtpKeydown(e, index) {
+            const boxes = document.querySelectorAll('.otp-box');
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                boxes[index - 1].value = '';
+                boxes[index - 1].focus();
+                e.preventDefault();
+            } else if (e.key === 'Enter') {
+                verifyOtpCode();
+            }
+        }
+
+        // POST /api/auth/verify-otp -> server returns a session token
+        async function verifyOtpCode() {
+            const boxes = document.querySelectorAll('.otp-box');
+            let code = "";
+            boxes.forEach(b => code += b.value);
+            if (code.length < 4) {
+                showToast('Please enter complete 4-digit code', 'error');
+                return;
+            }
+            if (otpVerified) {
+                showToast('OTP already verified. Click "Enter Dashboard Workspace".', 'info');
+                return;
+            }
+            try {
+                const data = await api('/api/auth/verify-otp', { method: 'POST', body: { userId: pendingUserId, code, remember: rememberDevice } });
+                HTF.saveToken(data.token, rememberDevice);
+                verifiedUser = data.user;
+                otpVerified = true;
+                const portal = { guardian: 'Guardian Portal', tutor: 'Tutor Workspace', admin: 'Admin Control Panel' }[data.user.role];
+                document.getElementById('btn-enter-dashboard-label').textContent = `Enter ${portal}`;
+                clearInterval(timerInterval);
+                document.getElementById('otp-timer').innerHTML = '<span class="text-emerald-600 font-bold">Phone number verified ✓</span>';
+                document.getElementById('btn-resend-otp').disabled = true;
+                document.getElementById('otp-demo-hint').classList.add('hidden');
+                showToast('OTP verified successfully!', 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // POST /api/auth/resend-otp
+        async function resendOtpCode() {
+            try {
+                const data = await api('/api/auth/resend-otp', { method: 'POST', body: { userId: pendingUserId } });
+                showToast('New OTP sent to your phone number!', 'info');
+                openVerification(data);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // After the OTP: open the portal for this account's role
+        function finishVerification() {
+            if (!otpVerified || !verifiedUser) {
+                showToast('Please confirm your OTP code first.', 'error');
+                return;
+            }
+            location.href = destinationFor(verifiedUser);
+        }
+
+        function togglePasswordVisibility(inputId) {
+            const field = document.getElementById(inputId);
+            if (field.type === 'password') {
+                field.type = 'text';
+            } else {
+                field.type = 'password';
+            }
+        }
+
+        // Notification Toast Generator
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bg = 'bg-slate-800 text-white';
+            if (type === 'success') bg = 'bg-emerald-600 text-white';
+            if (type === 'error') bg = 'bg-red-600 text-white';
+
+            toast.className = `px-4 py-2.5 rounded-xl shadow-xl ${bg} text-xs font-semibold flex items-center gap-2 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            const text = document.createElement('span');
+            text.textContent = message;
+            toast.appendChild(text);
+            container.appendChild(toast);
+
+            setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        window.onload = async function() {
+            selectRole('student');
+            lucide.createIcons();
+            const params = new URLSearchParams(location.search);
+            if (params.get('view') === 'register') {
+                switchView('register');
+                if (params.get('role') === 'tutor') selectRole('tutor');
+            } else {
+                switchView('login');
+            }
+            // Already logged in on this device? Go straight to your portal.
+            const user = await HTF.me();
+            if (user) location.href = destinationFor(user);
+        };
+    </script>
+</body>
+</html>

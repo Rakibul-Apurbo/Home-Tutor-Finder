@@ -1,0 +1,14 @@
+# dependencies (run `npm install` after cloning)
+node_modules/
+
+# local database and uploaded files (created automatically by `npm start`)
+db/htf.db
+db/htf.db-*
+uploads/
+
+# editor / tool settings
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,20 @@
+{
+  "name": "home-tutor-finder",
+  "version": "2.0.0",
+  "description": "Home Tutor Finder (HTF) - complete system: public tutor search, login/sign-up, guardian portal, tutor workspace and admin panel on one Express server and one SQLite database",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "db:reset": "node --disable-warning=ExperimentalWarning db/database.js --reset",
+    "db:show": "node --disable-warning=ExperimentalWarning db/show.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  }
+}

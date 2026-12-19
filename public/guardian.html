@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTF - Student & Guardian Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/js/htf-session.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        indigo: {
+                            900: '#1e1b4b',
+                            950: '#0f0e26',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="h-full font-sans text-slate-800 antialiased bg-slate-50 flex overflow-hidden">
+
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <aside class="w-64 bg-indigo-950 text-slate-300 flex flex-col flex-shrink-0 z-20 shadow-xl transition-all duration-300">
+        <!-- Brand Header -->
+        <div class="h-16 flex items-center px-6 bg-indigo-900/40 border-b border-indigo-800/50 gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-emerald-500/20">
+                HTF
+            </div>
+            <div>
+                <h1 class="font-bold text-white tracking-wide text-base leading-tight">Home Tutor Finder</h1>
+                <p class="text-[11px] text-emerald-400 font-medium">Student / Guardian Portal</p>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <div class="px-3 pb-2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Dashboard</div>
+            
+            <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-white bg-emerald-600 shadow-md shadow-emerald-900/30">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span>Portal Overview</span>
+            </button>
+
+            <button onclick="switchTab('jobs')" id="nav-jobs" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 transition-all">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="briefcase" class="w-4 h-4"></i>
+                    <span>My Tuition Requests</span>
+                </div>
+                <span id="badge-jobs" class="bg-emerald-500/20 text-emerald-300 text-xs px-2 py-0.5 rounded-full font-semibold border border-emerald-500/30">…</span>
+            </button>
+
+            <button onclick="switchTab('search')" id="nav-search" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 transition-all">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>Find Tutors</span>
+            </button>
+
+            <button onclick="switchTab('saved')" id="nav-saved" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 transition-all">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="heart" class="w-4 h-4"></i>
+                    <span>Saved Tutors</span>
+                </div>
+                <span id="badge-saved" class="bg-rose-500/20 text-rose-300 text-xs px-2 py-0.5 rounded-full font-semibold border border-rose-500/30">0</span>
+            </button>
+
+            <button onclick="switchTab('demos')" id="nav-demos" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 transition-all">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="video" class="w-4 h-4"></i>
+                    <span>Demo Session Hub</span>
+                </div>
+                <span id="badge-demos" class="bg-amber-500/20 text-amber-300 text-[11px] px-2 py-0.5 rounded font-medium border border-amber-500/30">…</span>
+            </button>
+
+            <button onclick="switchTab('messages')" id="nav-messages" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 transition-all">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span>Direct Messages</span>
+                </div>
+                <span id="badge-messages" class="bg-sky-500/20 text-sky-300 text-xs px-2 py-0.5 rounded-full font-semibold border border-sky-500/30">…</span>
+            </button>
+
+            <button onclick="switchTab('reviews')" id="nav-reviews" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 transition-all">
+                <i data-lucide="star" class="w-4 h-4"></i>
+                <span>My Reviews & Ratings</span>
+            </button>
+        </nav>
+
+        <!-- Guardian Info Card -->
+        <div class="p-4 bg-indigo-900/30 border-t border-indigo-800/50 flex items-center gap-3">
+            <img id="sidebar-avatar" src="data:," alt="Guardian" class="w-10 h-10 rounded-full object-cover ring-2 ring-emerald-500/30">
+            <div class="overflow-hidden">
+                <h4 id="sidebar-name" class="text-xs font-semibold text-white truncate">Loading…</h4>
+                <p id="sidebar-sub" class="text-[10px] text-emerald-400 font-medium truncate"></p>
+            </div>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        
+        <!-- Header Bar -->
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 z-10 shadow-sm">
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Verification Status: Guardian Account Active
+                </span>
+                <span id="db-status" title="Connection to the HTF server" class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-500 rounded-full border border-slate-200 flex items-center gap-1.5">
+                    <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                    <span id="db-status-text">Connecting…</span>
+                </span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3">
+                <button onclick="openModal('post-job-modal')" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Post New Tuition Job</span>
+                </button>
+
+                <!-- Notifications Dropdown -->
+                <div class="relative">
+                    <button onclick="toggleNotifications()" class="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg relative transition-all">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white"></span>
+                    </button>
+
+                    <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
+                        <div class="px-4 py-2 border-b border-slate-100 font-semibold text-xs text-slate-700 flex justify-between items-center">
+                            <span>Notifications</span>
+                            <span id="notif-count" class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">0 New</span>
+                        </div>
+                        <div id="notif-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100 text-xs">
+                            <!-- Loaded from database -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-6 w-px bg-slate-200 mx-1"></div>
+
+                <div class="flex items-center gap-3">
+                    <img id="header-avatar" src="data:," alt="Guardian" class="w-9 h-9 rounded-full object-cover ring-2 ring-emerald-500/20">
+                    <div class="hidden md:block text-left">
+                        <div id="header-name" class="text-xs font-semibold text-slate-800 leading-tight">Loading…</div>
+                        <div id="header-location" class="text-[10px] font-medium text-slate-500"></div>
+                    </div>
+                </div>
+                <button onclick="HTF.logout()" title="Log out" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all flex items-center gap-1 text-xs font-semibold">
+                    <i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden lg:inline">Log Out</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 bg-slate-50 space-y-6">
+
+            <!-- ================= VIEW 1: OVERVIEW DASHBOARD ================= -->
+            <div id="view-overview" class="view-panel space-y-6">
+                <!-- Welcome Banner -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 p-6 rounded-2xl text-white shadow-md">
+                    <div>
+                        <h2 id="welcome-title" class="text-xl font-bold tracking-tight">Welcome back!</h2>
+                        <p id="welcome-sub" class="text-xs text-slate-300 mt-1">Manage tuition requests and schedule tutor demos.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="openModal('post-job-modal')" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow transition-all flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Post Tuition Request</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Active Requests</span>
+                            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="briefcase" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline justify-between">
+                            <span id="stat-active" class="text-2xl font-bold text-slate-800">–</span>
+                            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Open</span>
+                        </div>
+                        <p id="stat-active-sub" class="text-[11px] text-slate-400 mt-2">Live/Home</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Tutor Applications</span>
+                            <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline justify-between">
+                            <span id="stat-apps" class="text-2xl font-bold text-slate-800">–</span>
+                            <span class="text-xs font-semibold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full">Verified</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2">Top 20% Screened Tutors</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Upcoming Demos</span>
+                            <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="video" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline justify-between">
+                            <span id="stat-demos" class="text-2xl font-bold text-slate-800">–</span>
+                            <span id="stat-demos-tag" class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">None</span>
+                        </div>
+                        <p id="stat-demos-sub" class="text-[11px] text-slate-400 mt-2 truncate">No demo booked</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500">Confirmed Tutors</span>
+                            <div class="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                                <i data-lucide="user-check" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline justify-between">
+                            <span id="stat-confirmed" class="text-2xl font-bold text-slate-800">–</span>
+                            <span class="text-xs font-semibold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">Active</span>
+                        </div>
+                        <p id="stat-confirmed-sub" class="text-[11px] text-slate-400 mt-2 truncate">No tutor hired yet</p>
+                    </div>
+                </div>
+
+                <!-- Split Content Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- My Active Requests Card -->
+                    <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                        <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm">Active Tuition Requests</h3>
+                                <p class="text-[11px] text-slate-500">Tutors are currently applying to these postings</p>
+                            </div>
+                            <button onclick="switchTab('jobs')" class="text-xs text-emerald-600 font-medium hover:underline">View All</button>
+                        </div>
+                        <div class="divide-y divide-slate-100" id="overview-my-jobs-list">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Recommended Verified Tutors -->
+                    <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                        <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm">Recommended Verified Tutors</h3>
+                                <p class="text-[11px] text-slate-500">Top-rated verified tutors from the database</p>
+                            </div>
+                            <button onclick="switchTab('search')" class="text-xs text-emerald-600 font-medium hover:underline">Explore More</button>
+                        </div>
+                        <div class="divide-y divide-slate-100" id="overview-tutors-recommend">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 2: MY TUITION REQUESTS ================= -->
+            <div id="view-jobs" class="view-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">My Posted Tuition Requests</h2>
+                            <p class="text-xs text-slate-500">Track applicants, compare tutor profiles, and hire your ideal educator.</p>
+                        </div>
+                        <button onclick="openModal('post-job-modal')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Post New Job</span>
+                        </button>
+                    </div>
+
+                    <!-- Jobs List Cards Container -->
+                    <div class="space-y-4" id="my-jobs-full-list">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 3: FIND & SEARCH TUTORS ================= -->
+            <div id="view-search" class="view-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-sm space-y-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Search & Filter Verified Tutors</h2>
+                        <p class="text-xs text-slate-500">Filter through hundreds of screened university tutors across Dhaka.</p>
+                    </div>
+
+                    <!-- Smart Search Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Subject</label>
+                            <input type="text" id="search-subject" oninput="filterSearchTutors()" placeholder="e.g. Higher Math, Physics" class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Class / Grade</label>
+                            <input type="text" id="search-class" oninput="filterSearchTutors()" placeholder="e.g. Class 10, HSC" class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Location</label>
+                            <input type="text" id="search-location" oninput="filterSearchTutors()" placeholder="e.g. Dhanmondi, Mirpur" class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Gender Preference</label>
+                            <select id="search-gender" onchange="filterSearchTutors()" class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                                <option value="ALL">Any Gender</option>
+                                <option value="Male">Male Tutor</option>
+                                <option value="Female">Female Tutor</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Verification Status</label>
+                            <select id="search-badge" onchange="filterSearchTutors()" class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                                <option value="ALL">All Tutors</option>
+                                <option value="VERIFIED" selected>Verified Badge Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tutors Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="search-tutors-grid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 3b: SAVED TUTORS (notes + compare) ================= -->
+            <div id="view-saved" class="view-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Saved Tutors</h2>
+                            <p class="text-xs text-slate-500">Keep a shortlist, write private notes, and compare 2&ndash;3 tutors side by side. Only you can see your notes.</p>
+                        </div>
+                        <button id="compare-btn" onclick="openCompare()" disabled class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all">
+                            <i data-lucide="columns-3" class="w-4 h-4"></i>
+                            <span>Compare selected (<span id="compare-count">0</span>)</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="saved-tutors-grid">
+                        <!-- Loaded from database -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 4: DEMO SESSIONS HUB ================= -->
+            <div id="view-demos" class="view-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-sm space-y-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Demo Sessions Hub</h2>
+                        <p class="text-xs text-slate-500">Attend live trial classes or watch pre-recorded tutor intro lectures.</p>
+                    </div>
+
+                    <!-- Tabs for Live vs Pre-recorded -->
+                    <div class="border-b border-slate-200 flex gap-6 text-xs font-semibold">
+                        <button onclick="toggleDemoTab('live')" id="tab-btn-live" class="pb-2 border-b-2 border-emerald-600 text-emerald-600">Upcoming Live Demos (<span id="count-live">0</span>)</button>
+                        <button onclick="toggleDemoTab('prerecorded')" id="tab-btn-prerecorded" class="pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700">Pre-Recorded Sample Classes (<span id="count-prerecorded">0</span>)</button>
+                    </div>
+
+                    <!-- Live Demos Container (loaded from database) -->
+                    <div id="demo-tab-live" class="space-y-4"></div>
+
+                    <!-- Pre-recorded Demos Container -->
+                    <div id="demo-tab-prerecorded" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                </div>
+            </div>
+
+            <!-- ================= VIEW 5: DIRECT MESSAGES ================= -->
+            <div id="view-messages" class="view-panel hidden">
+                <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm h-[560px] flex overflow-hidden">
+                    <!-- Conversations List -->
+                    <div class="w-64 border-r border-slate-200 bg-slate-50 flex flex-col">
+                        <div class="p-3.5 border-b border-slate-200 font-bold text-xs text-slate-700">Conversations</div>
+                        <div class="divide-y divide-slate-200/80 flex-1 overflow-y-auto" id="chat-tutor-list">
+                            <!-- Populated -->
+                        </div>
+                    </div>
+
+                    <!-- Chat Window -->
+                    <div class="flex-1 flex flex-col bg-white">
+                        <div class="p-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs" id="chat-active-avatar">–</div>
+                                <div>
+                                    <h4 class="font-bold text-xs text-slate-800" id="chat-active-name">Select a conversation</h4>
+                                    <p class="text-[10px] text-emerald-600 font-medium" id="chat-active-inst"></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded" id="chat-active-job"></span>
+                                <button id="chat-report-btn" onclick="openReportModal(activeChatTutorId)" title="Report this tutor" class="hidden p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all">
+                                    <i data-lucide="flag" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages area -->
+                        <div class="flex-1 p-4 overflow-y-auto space-y-3 text-xs" id="chat-messages-container">
+                            <!-- Loaded from database -->
+                        </div>
+
+                        <!-- Chat Input -->
+                        <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-slate-200 flex items-center gap-2">
+                            <input type="text" id="chat-input-field" placeholder="Type your message to tutor..." class="flex-1 text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-lg transition-all">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 6: REVIEWS & RATINGS ================= -->
+            <div id="view-reviews" class="view-panel hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">My Ratings & Feedback</h2>
+                        <p class="text-xs text-slate-500">Leave feedback for tutors you have hired or attended trial sessions with.</p>
+                    </div>
+
+                    <!-- Write a review (saved to the reviews table) -->
+                    <form id="review-form" onsubmit="submitReview(event)" class="p-4 bg-white border border-emerald-200 rounded-xl grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Tutor</label>
+                            <select id="review-tutor" required class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Rating</label>
+                            <select id="review-rating" class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                                <option value="5">★★★★★ (5)</option>
+                                <option value="4">★★★★ (4)</option>
+                                <option value="3">★★★ (3)</option>
+                                <option value="2">★★ (2)</option>
+                                <option value="1">★ (1)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Feedback</label>
+                            <input type="text" id="review-comment" maxlength="1000" placeholder="How was the tutor?" class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow">Submit Review</button>
+                    </form>
+
+                    <div class="space-y-3" id="reviews-list">
+                        <!-- Loaded from database -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+
+    <!-- Modal 1: Post New Tuition Job -->
+    <div id="post-job-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base">Post a Tuition Job Request</h3>
+                <button onclick="closeModal('post-job-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="student-job-form" onsubmit="submitStudentJob(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Subject(s)</label>
+                        <input type="text" id="job-subject" required placeholder="e.g. Higher Math, Chemistry" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Class / Grade Level</label>
+                        <select id="job-class" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                            <option value="Class 1-5">Class 1-5 (Primary)</option>
+                            <option value="Class 6">Class 6</option>
+                            <option value="Class 7">Class 7</option>
+                            <option value="Class 8 (JSC)">Class 8 (JSC)</option>
+                            <option value="Class 9">Class 9</option>
+                            <option value="Class 10 (SSC)" selected>Class 10 (SSC)</option>
+                            <option value="HSC 1st Year">HSC 1st Year</option>
+                            <option value="HSC 2nd Year">HSC 2nd Year</option>
+                            <option value="O-Levels">O-Levels</option>
+                            <option value="A-Levels">A-Levels</option>
+                            <option value="Admission">University Admission</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Budget (BDT)</label>
+                        <input type="number" id="job-budget" required min="500" step="100" placeholder="e.g. 8000" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Tutor Gender</label>
+                        <select id="job-gender" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                            <option value="Any">Any Gender</option>
+                            <option value="Male">Male Tutor</option>
+                            <option value="Female">Female Tutor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Location / Area</label>
+                        <input type="text" id="job-location" required placeholder="e.g. Dhanmondi Road 27, Dhaka" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Teaching Mode</label>
+                        <select id="job-mode" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+                            <option value="Home Tutoring (In-Person)">Home Tutoring (In-Person)</option>
+                            <option value="Online 1-on-1 (Live Video)">Online 1-on-1 (Live Video)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('post-job-modal')" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition-all">Publish Job Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Detailed Tutor Profile & Calendar Booking -->
+    <div id="tutor-profile-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 overflow-y-auto max-h-[90vh]">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-sm" id="prof-avatar">
+                        AH
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base flex items-center gap-1.5" id="prof-name">
+                            Arif Hossain
+                            <i data-lucide="badge-check" class="w-4 h-4 text-emerald-500"></i>
+                        </h3>
+                        <p class="text-xs text-slate-500" id="prof-inst">BUET (Computer Science & Engineering)</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('tutor-profile-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Bio and Badges -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="px-2.5 py-1 bg-emerald-50 text-emerald-800 font-semibold rounded-md border border-emerald-200" id="prof-rate">৳ 500 / hr</span>
+                    <span class="px-2.5 py-1 bg-amber-50 text-amber-800 font-semibold rounded-md border border-amber-200 flex items-center gap-1">
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> <span id="prof-rating">–</span>
+                    </span>
+                    <span id="prof-verified" class="px-2.5 py-1 bg-sky-50 text-sky-800 font-semibold rounded-md border border-sky-200">Verified Credentials</span>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed" id="prof-bio">
+                    Dedicated tutor specializing in Physics and Higher Mathematics for Class 9-12 and Admission Examinees. Screened and badged on HTF platform.
+                </p>
+            </div>
+
+            <!-- Interactive Calendar Booking Widget -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <h4 class="font-bold text-xs text-slate-800 flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+                    Schedule an Initial Demo or Regular Class Slot
+                </h4>
+
+                <!-- Calendar Picker (next 7 days) -->
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-500 pt-1" id="booking-calendar">
+                    <!-- Next 7 days, generated by renderBookingCalendar() -->
+                </div>
+
+                <!-- Time Slots -->
+                <div class="pt-2 flex items-center justify-between text-xs border-t border-slate-200">
+                    <span class="text-slate-600">Selected Date: <strong id="selected-booking-date" class="text-emerald-700">–</strong></span>
+                    <select id="booking-time-slot" class="text-xs bg-white border border-slate-300 rounded-lg px-3 py-1 focus:outline-none focus:border-emerald-500">
+                        <option value="10:00 AM">10:00 AM - 11:00 AM</option>
+                        <option value="4:00 PM">4:00 PM - 5:00 PM</option>
+                        <option value="5:30 PM">5:30 PM - 6:30 PM</option>
+                        <option value="7:00 PM">7:00 PM - 8:00 PM</option>
+                        <option value="8:30 PM">8:30 PM - 9:30 PM</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-600">Demo type:</span>
+                    <select id="booking-mode" class="text-xs bg-white border border-slate-300 rounded-lg px-3 py-1 focus:outline-none focus:border-emerald-500">
+                        <option value="Online 1-on-1">Online 1-on-1 (Live Video)</option>
+                        <option value="Home Tutoring">Home Tutoring (at my address)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button onclick="openReportModal(currentSelectedTutor.id)" class="mr-auto px-3 py-2 text-slate-500 hover:text-red-600 hover:bg-red-50 text-xs font-semibold rounded-lg flex items-center gap-1.5">
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i><span>Report</span>
+                </button>
+                <button id="prof-save-btn" onclick="toggleSaved(currentSelectedTutor.id)" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg border border-rose-200 flex items-center gap-2">
+                    <i data-lucide="heart" class="w-4 h-4"></i><span>Save</span>
+                </button>
+                <button onclick="closeModal('tutor-profile-modal')" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg">Close</button>
+                <button onclick="messageSelectedTutor()" class="px-4 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold rounded-lg border border-sky-200 flex items-center gap-2">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span>Message Tutor</span>
+                </button>
+                <button onclick="confirmDemoBooking()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition-all flex items-center gap-2">
+                    <i data-lucide="video" class="w-4 h-4"></i>
+                    <span>Confirm Demo Booking</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Compare saved tutors side by side -->
+    <div id="compare-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 overflow-y-auto max-h-[90vh]">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-base">Compare Tutors</h3>
+                    <p class="text-[11px] text-slate-500">The best value in each row is highlighted in green.</p>
+                </div>
+                <button onclick="closeModal('compare-modal')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="overflow-x-auto" id="compare-table"></div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Report a tutor -->
+    <div id="report-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <form onsubmit="submitReport(event)" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i data-lucide="flag" class="w-4 h-4 text-red-600"></i> Report <span id="report-name"></span></h3>
+                <button type="button" onclick="closeModal('report-modal')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-[11px] text-slate-500">An HTF admin will read your report. The tutor will not see who reported them.</p>
+            <div>
+                <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Reason</label>
+                <select id="report-reason" required class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-red-400">
+                    <option value="">Choose a reason…</option>
+                    <option>Fake profile</option>
+                    <option>Rude or unsafe behaviour</option>
+                    <option>Spam or scam</option>
+                    <option>Payment problem</option>
+                    <option>Did not show up</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">What happened?</label>
+                <textarea id="report-details" rows="4" maxlength="1000" placeholder="Give a few details (needed when the reason is Other)" class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-red-400"></textarea>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('report-modal')" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg shadow">Send Report</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal 3: Applicants for one of my tuition requests (shortlist / hire / reject) -->
+    <div id="applicants-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 overflow-y-auto max-h-[90vh]">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-base" id="applicants-title">Applicants</h3>
+                    <p class="text-xs text-slate-500" id="applicants-subtitle"></p>
+                </div>
+                <button onclick="closeModal('applicants-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="applicants-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        //  All data now comes from the HTF database through the REST API
+        //  (backend/server.js). Start the server with `npm start` and open
+        //  http://localhost:3006
+        // =====================================================================
+        // Every call goes to /api/guardian/... with the login token (see /js/htf-session.js)
+        const api = (path, options = {}) => HTF.request('/api/guardian' + path, options);
+
+        // Escape text coming from the database before putting it into HTML
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        const initials = name => name.replace(/^Dr\.\s*/, '').split(' ').map(n => n[0]).join('').slice(0, 2);
+        // SQLite stores datetime('now') in UTC as "YYYY-MM-DD HH:MM:SS"
+        const parseDbTime = s => new Date(s.replace(' ', 'T') + 'Z');
+        function timeAgo(s) {
+            const mins = Math.round((Date.now() - parseDbTime(s)) / 60000);
+            if (mins < 1) return 'Just now';
+            if (mins < 60) return `${mins} min${mins > 1 ? 's' : ''} ago`;
+            const hrs = Math.round(mins / 60);
+            if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
+            const days = Math.round(hrs / 24);
+            return `${days} day${days > 1 ? 's' : ''} ago`;
+        }
+        const formatClock = s => parseDbTime(s).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        const toIsoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const prettyDate = iso => new Date(iso + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+        // In-memory copies of what the server returned
+        let currentUser = null;
+        let studentJobs = [];
+        let tutorsList = [];          // every tutor (for recommendations, review form)
+        let searchResults = [];       // tutors matching the search filters
+        let conversations = [];
+        let activeChatTutorId = null;
+        let currentSelectedTutor = null;
+        let selectedBookingDate = null;
+        let savedTutors = [];         // the guardian's saved list (with notes)
+        let savedIds = new Set();
+        let compareIds = new Set();   // saved tutors ticked for comparing (2-3)
+        let reportTutorId = null;
+
+        // ---------------------------------------------------------- loading
+        async function loadAll() {
+            await HTF.requireRole('guardian');      // not logged in -> login page; tutor/admin -> own portal
+            try {
+                const [health, me] = await Promise.all([HTF.request('/api/health'), api('/me')]);
+                currentUser = me;
+                setDbStatus(true, health);
+                renderUser();
+                await Promise.all([loadDashboard(), loadJobs(), loadTutors(), loadDemos(), loadConversations(), loadReviews(), loadNotifications(), loadSaved()]);
+                await filterSearchTutors();
+            } catch (err) {
+                console.error(err);
+                setDbStatus(false);
+                showToast(err.message || 'Cannot reach the HTF server. Run "npm start" and open http://localhost:3006', 'error');
+            }
+        }
+
+        function setDbStatus(ok, health) {
+            const badge = document.getElementById('db-status');
+            const text = document.getElementById('db-status-text');
+            if (ok) {
+                badge.className = 'text-xs font-semibold px-2.5 py-1 bg-sky-50 text-sky-700 rounded-full border border-sky-200 flex items-center gap-1.5';
+                text.textContent = 'Online · data synced';
+            } else {
+                badge.className = 'text-xs font-semibold px-2.5 py-1 bg-red-50 text-red-700 rounded-full border border-red-200 flex items-center gap-1.5';
+                text.textContent = 'Offline';
+            }
+        }
+
+        async function loadDashboard() {
+            const d = await api('/dashboard');
+            document.getElementById('badge-jobs').textContent = `${d.activeRequests} Active`;
+            document.getElementById('badge-demos').textContent = d.demosToday ? `${d.demosToday} Today` : `${d.upcomingDemos} Upcoming`;
+            const msgBadge = document.getElementById('badge-messages');
+            msgBadge.textContent = d.unreadMessages;
+            msgBadge.classList.toggle('hidden', d.unreadMessages === 0);
+
+            document.getElementById('stat-active').textContent = d.activeRequests;
+            document.getElementById('stat-apps').textContent = d.applications;
+            document.getElementById('stat-demos').textContent = d.upcomingDemos;
+            document.getElementById('stat-confirmed').textContent = d.confirmedTutors;
+            if (d.nextDemo) {
+                const isToday = d.nextDemo.session_date === toIsoDate(new Date());
+                document.getElementById('stat-demos-tag').textContent = `${isToday ? 'Today' : prettyDate(d.nextDemo.session_date)} ${d.nextDemo.time_slot}`;
+                document.getElementById('stat-demos-sub').textContent = d.nextDemo.title;
+            } else {
+                document.getElementById('stat-demos-tag').textContent = 'None';
+                document.getElementById('stat-demos-sub').textContent = 'No demo booked';
+            }
+            document.getElementById('stat-confirmed-sub').textContent = d.latestHire
+                ? `${d.latestHire.subject} (${d.latestHire.full_name})` : 'No tutor hired yet';
+        }
+
+        async function loadJobs() {
+            studentJobs = await api('/jobs');
+            renderOverviewJobs();
+            renderMyJobsFull();
+            const active = studentJobs.filter(j => j.status === 'OPEN');
+            const areas = [...new Set(active.map(j => j.location.split(',')[0]))].join(', ');
+            document.getElementById('stat-active-sub').textContent = areas || 'No open requests';
+        }
+
+        async function loadTutors() {
+            tutorsList = await api('/tutors');
+            renderOverviewTutors();
+            document.getElementById('review-tutor').innerHTML = tutorsList
+                .map(t => `<option value="${t.id}">${esc(t.name)} (${esc(t.inst)})</option>`).join('');
+        }
+
+        // ---------------------------------------------------------- render
+        function renderUser() {
+            const u = currentUser;
+            document.getElementById('sidebar-name').textContent = u.name;
+            document.getElementById('sidebar-sub').textContent = `Parent (Student: ${u.studentClass || 'N/A'})`;
+            document.getElementById('header-name').textContent = u.name;
+            document.getElementById('header-location').textContent = u.location;
+            // No photo uploaded -> a simple initials avatar
+            const avatar = u.avatarUrl || 'data:image/svg+xml,' + encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#10b981"/>` +
+                `<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#fff">${esc(initials(u.name).toUpperCase())}</text></svg>`);
+            document.getElementById('sidebar-avatar').src = avatar;
+            document.getElementById('header-avatar').src = avatar;
+            document.getElementById('welcome-title').textContent = `Welcome back, ${u.name.split(' ')[0]}!`;
+            document.getElementById('welcome-sub').textContent = `Manage tuition requests for ${u.studentClass || 'your child'} and schedule tutor demos.`;
+        }
+
+        // Overview Request List (active jobs only)
+        function renderOverviewJobs() {
+            const container = document.getElementById("overview-my-jobs-list");
+            const active = studentJobs.filter(j => j.status === 'OPEN');
+            container.innerHTML = active.length ? active.map(j => `
+                <div class="p-3.5 flex items-center justify-between hover:bg-slate-50 transition-all">
+                    <div>
+                        <div class="font-bold text-xs text-slate-800">${esc(j.subject)}</div>
+                        <div class="text-[11px] text-slate-500">${esc(j.classLevel)} • <span class="text-emerald-700 font-semibold">${esc(j.budget)}</span></div>
+                    </div>
+                    <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-200">
+                        ${j.applicants} Tutors Applied
+                    </span>
+                </div>
+            `).join('') : `<p class="p-4 text-xs text-slate-400">No active requests. Post one to get started.</p>`;
+        }
+
+        // Overview Tutor Recommendations (top rated verified tutors)
+        function renderOverviewTutors() {
+            const container = document.getElementById("overview-tutors-recommend");
+            const top = tutorsList.filter(t => t.verified).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 3);
+            container.innerHTML = top.map(t => `
+                <div class="p-3.5 flex items-center justify-between hover:bg-slate-50 transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs">
+                            ${esc(initials(t.name))}
+                        </div>
+                        <div>
+                            <div class="font-semibold text-xs text-slate-800 flex items-center gap-1">
+                                ${esc(t.name)} <i data-lucide="badge-check" class="w-3 h-3 text-emerald-500"></i>
+                            </div>
+                            <div class="text-[11px] text-slate-500">${esc(t.inst)} • ★ ${t.rating ?? 'New'}</div>
+                        </div>
+                    </div>
+                    <button onclick="openTutorModal(${t.id})" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition-all">
+                        View Profile
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Full My Jobs View
+        function renderMyJobsFull() {
+            const statusStyle = { OPEN: 'bg-emerald-100 text-emerald-800', ASSIGNED: 'bg-purple-100 text-purple-800', CLOSED: 'bg-slate-200 text-slate-600' };
+            const container = document.getElementById("my-jobs-full-list");
+            container.innerHTML = studentJobs.map(j => `
+                <div class="bg-slate-50 border border-slate-200/80 p-4 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">${esc(j.id)}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded ${statusStyle[j.status] || ''}">${esc(j.status)}</span>
+                            <h3 class="font-bold text-sm text-slate-800 mt-1">${esc(j.subject)}</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-700">${esc(j.budget)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-4 text-xs text-slate-600">
+                        <span>Class: <strong>${esc(j.classLevel)}</strong></span>
+                        <span>Mode: <strong>${esc(j.mode)}</strong></span>
+                        <span>Location: <strong>${esc(j.location)}</strong></span>
+                        <span>Tutor Gender: <strong>${esc(j.preferredGender)}</strong></span>
+                        <span>Posted: <strong>${timeAgo(j.createdAt)}</strong></span>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-slate-500 font-medium">
+                            ${j.status === 'ASSIGNED' ? `Hired tutor: <strong class="text-purple-700">${esc(j.assignedTutor || '')}</strong> • ` : ''}${j.applicants} Tutor${j.applicants === 1 ? '' : 's'} Applied${j.newApplicants ? ` <span class="text-emerald-700 font-bold">(${j.newApplicants} new)</span>` : ''}
+                        </span>
+                        <div class="flex items-center gap-2">
+                            ${j.status === 'OPEN' ? `<button onclick="setJobStatus(${j.jobId}, 'CLOSED')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-lg">Close Request</button>` : ''}
+                            ${j.status === 'CLOSED' && !j.assignedTutor ? `<button onclick="setJobStatus(${j.jobId}, 'OPEN')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-lg">Re-open</button>` : ''}
+                            <button onclick="openApplicants(${j.jobId})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm">
+                                View Applicants (${j.applicants})
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('') || `<p class="text-xs text-slate-400">You have not posted any tuition request yet.</p>`;
+        }
+
+        // Search Tutors Grid View
+        function renderSearchTutors() {
+            const container = document.getElementById("search-tutors-grid");
+            if (!searchResults.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-6 text-center">No tutors match these filters.</p>`;
+                return;
+            }
+            container.innerHTML = searchResults.map(t => `
+                <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-3">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-800 font-bold flex items-center justify-center text-xs">
+                                ${esc(initials(t.name))}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-xs flex items-center gap-1">
+                                    ${esc(t.name)}
+                                    ${t.verified ? '<i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-500"></i>' : '<span class="text-[9px] bg-slate-100 text-slate-500 px-1.5 rounded">Unverified</span>'}
+                                </h4>
+                                <p class="text-[11px] text-slate-500">${esc(t.inst)} • ${esc(t.location)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center text-amber-500 text-xs font-bold gap-0.5">
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> ${t.rating ?? 'New'}
+                            </div>
+                            ${heartButton(t.id)}
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1">
+                        ${t.subjects.map(s => `<span class="bg-slate-100 text-slate-600 text-[10px] px-2 py-0.5 rounded font-medium">${esc(s)}</span>`).join('')}
+                    </div>
+                    <p class="text-[10px] text-slate-400">${esc(t.levels || '')}</p>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                        <span class="font-semibold text-emerald-700">${esc(t.rate)}</span>
+                        <button onclick="openTutorModal(${t.id})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] rounded-lg shadow-sm transition-all">
+                            Book Demo
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Search Filter Engine - the filtering is done by SQL on the server
+        let searchTimer = null;
+        function filterSearchTutors() {
+            clearTimeout(searchTimer);
+            return new Promise(resolve => {
+                searchTimer = setTimeout(async () => {
+                    const params = new URLSearchParams({
+                        subject: document.getElementById("search-subject").value,
+                        classLevel: document.getElementById("search-class").value,
+                        location: document.getElementById("search-location").value,
+                        gender: document.getElementById("search-gender").value,
+                        verified: document.getElementById("search-badge").value,
+                    });
+                    try {
+                        searchResults = await api('/tutors?' + params);
+                        renderSearchTutors();
+                    } catch (err) { showToast(err.message, 'error'); }
+                    resolve();
+                }, 200);
+            });
+        }
+
+        // ---------------------------------------------------------- demos
+        async function loadDemos() {
+            const { live, prerecorded, today } = await api('/demos');
+            document.getElementById('count-live').textContent = live.length;
+            document.getElementById('count-prerecorded').textContent = prerecorded.length;
+
+            document.getElementById('demo-tab-live').innerHTML = live.length ? live.map(d => `
+                <div class="p-5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded">${d.date === today ? 'TODAY' : esc(prettyDate(d.date).toUpperCase())} AT ${esc(d.timeSlot)}</span>
+                        <span class="px-2 py-0.5 bg-white text-slate-600 text-[10px] font-bold rounded border border-slate-200">${esc(d.mode)}</span>
+                        <h3 class="font-bold text-slate-800 text-sm">${esc(d.title)}</h3>
+                        <p class="text-xs text-slate-600">Tutor: ${esc(d.tutorName)} (${esc(d.institution)}) • Student: ${esc(currentUser.studentClass || '')}</p>
+                        <p class="text-[11px] text-slate-500">${/^https?:/i.test(d.place) ? 'Online meeting link ready' : esc(d.place)}${d.bookedBy === 'TUTOR' ? ' • Scheduled by the tutor' : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="cancelDemo(${d.id})" class="px-3 py-2 bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-semibold rounded-lg">Cancel</button>
+                        ${/^https?:/i.test(d.place) ? `
+                        <a href="${esc(d.place)}" target="_blank" rel="noopener" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow flex items-center gap-2">
+                            <i data-lucide="video" class="w-4 h-4"></i>
+                            <span>Join Live Session</span>
+                        </a>` : ''}
+                    </div>
+                </div>
+            `).join('') : `<p class="text-xs text-slate-400">No upcoming demos. Open a tutor profile to book one.</p>`;
+
+            document.getElementById('demo-tab-prerecorded').innerHTML = prerecorded.map(d => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden flex flex-col">
+                    <div class="h-32 bg-slate-900 flex items-center justify-center relative group cursor-pointer" data-title="${esc(d.title)}" onclick="showToast('Playing Intro: ' + this.dataset.title, 'info')">
+                        <i data-lucide="play-circle" class="w-12 h-12 text-white/80 group-hover:text-emerald-400 group-hover:scale-110 transition-all"></i>
+                        <span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded">${esc(d.duration)}</span>
+                    </div>
+                    <div class="p-3.5 space-y-1">
+                        <h4 class="font-bold text-xs text-slate-800">${esc(d.title)}</h4>
+                        <p class="text-[11px] text-slate-500">By ${esc(d.tutorName)} (${esc(d.institution)})</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // ---------------------------------------------------------- messages
+        async function loadConversations() {
+            conversations = await api('/conversations');
+            renderChatTutorList();
+        }
+
+        function renderChatTutorList() {
+            const container = document.getElementById("chat-tutor-list");
+            container.innerHTML = conversations.map(c => `
+                <div onclick="selectChatTutor(${c.tutorId})" class="p-3 hover:bg-slate-100 cursor-pointer transition-all flex items-center gap-2.5 ${c.tutorId === activeChatTutorId ? 'bg-emerald-50' : ''}">
+                    <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-[10px] flex-shrink-0">
+                        ${esc(initials(c.name))}
+                    </div>
+                    <div class="overflow-hidden flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <h5 class="font-bold text-xs text-slate-800 truncate">${esc(c.name)}</h5>
+                            ${c.unread ? `<span class="bg-sky-500 text-white text-[9px] font-bold px-1.5 rounded-full">${c.unread}</span>` : ''}
+                        </div>
+                        <p class="text-[10px] text-slate-400 truncate">${esc(c.lastMessage)}</p>
+                    </div>
+                </div>
+            `).join('') || `<p class="p-3 text-[11px] text-slate-400">No conversations yet.</p>`;
+        }
+
+        async function selectChatTutor(id, silent = false) {
+            const tutor = tutorsList.find(t => t.id === id) || conversations.find(c => c.tutorId === id);
+            if (!tutor) return;
+            activeChatTutorId = id;
+            const convo = conversations.find(c => c.tutorId === id);
+            document.getElementById("chat-active-name").textContent = tutor.name;
+            document.getElementById("chat-active-avatar").textContent = initials(tutor.name);
+            document.getElementById("chat-active-inst").textContent = `${tutor.inst}${tutor.verified ? ' • Verified Tutor' : ''}`;
+            document.getElementById("chat-active-job").textContent = convo && convo.jobCode ? `Job ID: ${convo.jobCode}` : 'New conversation';
+            document.getElementById("chat-report-btn").classList.remove('hidden');
+
+            const messages = await api(`/messages/${id}`);
+            const container = document.getElementById("chat-messages-container");
+            container.innerHTML = messages.map(chatBubbleHtml).join('')
+                || `<p class="text-center text-slate-400 text-[11px] py-6">Say hello to ${esc(tutor.name)} 👋</p>`;
+            container.scrollTop = container.scrollHeight;
+
+            if (convo && convo.unread) { convo.unread = 0; loadDashboard(); }
+            renderChatTutorList();
+            if (!silent) showToast(`Switched chat room to ${tutor.name}`, 'info');
+        }
+
+        function chatBubbleHtml(m) {
+            const mine = m.sender === 'GUARDIAN';
+            return mine ? `
+                <div class="flex flex-col items-end max-w-[80%] ml-auto">
+                    <div class="bg-emerald-600 text-white p-2.5 rounded-2xl rounded-tr-none">${esc(m.body)}</div>
+                    <span class="text-[9px] text-slate-400 mt-1">${formatClock(m.sentAt)}</span>
+                </div>` : `
+                <div class="flex flex-col items-start max-w-[80%]">
+                    <div class="bg-slate-100 p-2.5 rounded-2xl rounded-tl-none text-slate-800">${esc(m.body)}</div>
+                    <span class="text-[9px] text-slate-400 mt-1">${formatClock(m.sentAt)}</span>
+                </div>`;
+        }
+
+        async function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById("chat-input-field");
+            const body = input.value.trim();
+            if (!body) return;
+            if (!activeChatTutorId) return showToast('Select a conversation first', 'error');
+            try {
+                const msg = await api('/messages', { method: 'POST', body: { tutorId: activeChatTutorId, body } });
+                const container = document.getElementById("chat-messages-container");
+                if (!container.querySelector('.flex')) container.innerHTML = '';
+                container.insertAdjacentHTML('beforeend', chatBubbleHtml(msg));
+                input.value = "";
+                container.scrollTop = container.scrollHeight;
+                conversations = await api('/conversations');
+                renderChatTutorList();
+                refreshDbStatus();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        function messageSelectedTutor() {
+            closeModal("tutor-profile-modal");
+            switchTab('messages');
+            selectChatTutor(currentSelectedTutor.id);
+        }
+
+        // ---------------------------------------------------------- tutor profile + booking
+        async function openTutorModal(id) {
+            try {
+                const tutor = await api(`/tutors/${id}`);
+                currentSelectedTutor = tutor;
+                document.getElementById("prof-name").innerHTML = `${esc(tutor.name)} ${tutor.verified ? '<i data-lucide="badge-check" class="w-4 h-4 text-emerald-500"></i>' : ''}`;
+                document.getElementById("prof-inst").textContent = `${tutor.inst} • ${tutor.location} • ${tutor.subjects.join(', ')}`;
+                document.getElementById("prof-rate").textContent = tutor.rate;
+                document.getElementById("prof-avatar").textContent = initials(tutor.name);
+                document.getElementById("prof-bio").textContent = tutor.bio || '';
+                document.getElementById("prof-rating").textContent = tutor.rating ? `${tutor.rating} (${tutor.reviewCount} Reviews)` : 'No reviews yet';
+                const verifiedBadge = document.getElementById("prof-verified");
+                verifiedBadge.textContent = tutor.verified ? 'Verified Credentials' : 'Verification Pending';
+                verifiedBadge.className = tutor.verified
+                    ? 'px-2.5 py-1 bg-sky-50 text-sky-800 font-semibold rounded-md border border-sky-200'
+                    : 'px-2.5 py-1 bg-slate-100 text-slate-600 font-semibold rounded-md border border-slate-200';
+                renderBookingCalendar();
+                renderProfileSaveButton();
+                openModal("tutor-profile-modal");
+                lucide.createIcons();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        // Calendar shows the next 7 days, starting tomorrow
+        function renderBookingCalendar() {
+            const days = [];
+            for (let i = 1; i <= 7; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() + i);
+                days.push(d);
+            }
+            if (!selectedBookingDate || !days.some(d => toIsoDate(d) === selectedBookingDate)) selectedBookingDate = toIsoDate(days[0]);
+            document.getElementById("booking-calendar").innerHTML =
+                days.map(d => `<div>${d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}</div>`).join('') +
+                days.map(d => {
+                    const iso = toIsoDate(d);
+                    const cls = iso === selectedBookingDate
+                        ? 'p-2 rounded bg-emerald-600 text-white font-bold shadow'
+                        : 'p-2 rounded hover:bg-emerald-100 text-slate-700 font-semibold';
+                    return `<button type="button" onclick="selectBookingDate('${iso}')" class="${cls}">${d.getDate()}</button>`;
+                }).join('');
+            const label = prettyDate(selectedBookingDate) + (selectedBookingDate === toIsoDate(days[0]) ? ' (Tomorrow)' : '');
+            document.getElementById("selected-booking-date").textContent = label;
+        }
+
+        function selectBookingDate(iso) {
+            selectedBookingDate = iso;
+            renderBookingCalendar();
+        }
+
+        async function confirmDemoBooking() {
+            const timeSlot = document.getElementById("booking-time-slot").value;
+            const mode = document.getElementById("booking-mode").value;
+            try {
+                const demo = await api('/demos', { method: 'POST', body: { tutorId: currentSelectedTutor.id, date: selectedBookingDate, timeSlot, mode } });
+                closeModal("tutor-profile-modal");
+                showToast(`Demo booked with ${demo.tutorName} for ${prettyDate(demo.date)} at ${demo.timeSlot}! (saved to database)`, 'success');
+                await Promise.all([loadDemos(), loadDashboard(), loadNotifications(), refreshDbStatus()]);
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        // ---------------------------------------------------------- applicants & hiring
+        let applicantsJobId = null;
+        let lastApplicants = [];
+        async function openApplicants(jobId) {
+            applicantsJobId = jobId;
+            try {
+                const { job, applicants } = await api(`/jobs/${jobId}/applicants`);
+                lastApplicants = applicants;
+                document.getElementById('applicants-title').textContent = `Applicants for ${job.id} - ${job.subject}`;
+                document.getElementById('applicants-subtitle').textContent = `${job.classLevel} • ${job.budget} • ${job.location} • Status: ${job.status}`;
+                const pill = { PENDING: 'bg-amber-50 text-amber-700 border-amber-200', SHORTLISTED: 'bg-sky-50 text-sky-700 border-sky-200',
+                               HIRED: 'bg-emerald-50 text-emerald-700 border-emerald-200', REJECTED: 'bg-slate-100 text-slate-500 border-slate-200' };
+                const canAct = job.status === 'OPEN';
+                document.getElementById('applicants-list').innerHTML = applicants.length ? applicants.map(a => `
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs">${esc(initials(a.tutor.name))}</div>
+                                <div>
+                                    <div class="font-bold text-xs text-slate-800 flex items-center gap-1">${esc(a.tutor.name)}
+                                        ${a.tutor.verified ? '<i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-500"></i>' : '<span class="text-[9px] bg-slate-200 text-slate-500 px-1.5 rounded">Unverified</span>'}</div>
+                                    <div class="text-[11px] text-slate-500">${esc(a.tutor.inst)} • ★ ${a.tutor.rating ?? 'New'} (${a.tutor.reviewCount} reviews) • ${esc(a.tutor.subjects.join(', '))}</div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${pill[a.status]}">${esc(a.status)}</span>
+                        </div>
+                        <div class="text-xs text-slate-600 grid sm:grid-cols-3 gap-2">
+                            <span>Expected fee: <strong>${a.expectedFee ? '৳ ' + Number(a.expectedFee).toLocaleString('en-US') : '-'}</strong></span>
+                            <span>Availability: <strong>${esc(a.availability || '-')}</strong></span>
+                            <span>Applied: <strong>${timeAgo(a.appliedAt)}</strong></span>
+                        </div>
+                        ${a.note ? `<p class="text-xs text-slate-600 italic">"${esc(a.note)}"</p>` : ''}
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                            <button onclick="closeModal('applicants-modal'); openTutorModal(${a.tutor.id})" class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold rounded-lg">Profile / Book Demo</button>
+                            <button onclick="closeModal('applicants-modal'); switchTab('messages'); selectChatTutor(${a.tutor.id}, true)" class="px-3 py-1.5 bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold rounded-lg">Message</button>
+                            ${canAct && a.status !== 'REJECTED' && a.status !== 'SHORTLISTED' ? `<button onclick="decideApplication(${a.applicationId}, 'SHORTLISTED')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold rounded-lg">Shortlist</button>` : ''}
+                            ${canAct && a.status !== 'REJECTED' ? `<button onclick="decideApplication(${a.applicationId}, 'REJECTED')" class="px-3 py-1.5 bg-white border border-red-200 hover:bg-red-50 text-red-600 text-[11px] font-semibold rounded-lg">Reject</button>
+                            <button onclick="decideApplication(${a.applicationId}, 'HIRED')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold rounded-lg">Hire</button>` : ''}
+                        </div>
+                    </div>`).join('') : '<p class="text-xs text-slate-400 py-6 text-center">No tutor has applied yet. Tutors see this request on their Job Board.</p>';
+                openModal('applicants-modal');
+                lucide.createIcons();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function decideApplication(applicationId, status) {
+            const tutorName = lastApplicants.find(a => a.applicationId === applicationId)?.tutor.name || 'Tutor';
+            if (status === 'HIRED' && !confirm(`Hire ${tutorName} for this request? Other applicants will be notified that the position is filled.`)) return;
+            try {
+                await api(`/applications/${applicationId}`, { method: 'PATCH', body: { status } });
+                showToast({ HIRED: `${tutorName} hired! The tutor has been notified.`, SHORTLISTED: 'Applicant shortlisted', REJECTED: 'Applicant declined' }[status], status === 'REJECTED' ? 'info' : 'success');
+                await Promise.all([openApplicants(applicantsJobId), loadJobs(), loadDashboard(), loadNotifications(), refreshDbStatus()]);
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function setJobStatus(jobId, status) {
+            if (status === 'CLOSED' && !confirm('Close this tuition request? Tutors will no longer see it on the job board.')) return;
+            try {
+                await api(`/jobs/${jobId}`, { method: 'PATCH', body: { status } });
+                showToast(status === 'CLOSED' ? 'Request closed' : 'Request re-opened', 'info');
+                await Promise.all([loadJobs(), loadDashboard()]);
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function cancelDemo(demoId) {
+            if (!confirm('Cancel this demo session? The tutor will be notified.')) return;
+            try {
+                await api(`/demos/${demoId}`, { method: 'PATCH', body: { status: 'CANCELLED' } });
+                showToast('Demo cancelled', 'info');
+                await Promise.all([loadDemos(), loadDashboard()]);
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        // ---------------------------------------------------------- post job
+        async function submitStudentJob(e) {
+            e.preventDefault();
+            const body = {
+                subject: document.getElementById("job-subject").value,
+                classLevel: document.getElementById("job-class").value,
+                budget: document.getElementById("job-budget").value,
+                preferredGender: document.getElementById("job-gender").value,
+                location: document.getElementById("job-location").value,
+                mode: document.getElementById("job-mode").value,
+            };
+            try {
+                const job = await api('/jobs', { method: 'POST', body });
+                closeModal("post-job-modal");
+                document.getElementById("student-job-form").reset();
+                showToast(`Tuition Request (${job.id}) published and saved to database!`, 'success');
+                await Promise.all([loadJobs(), loadDashboard(), loadNotifications(), refreshDbStatus()]);
+                lucide.createIcons();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        // ---------------------------------------------------------- reviews
+        async function loadReviews() {
+            const reviews = await api('/reviews');
+            const stars = n => Array.from({ length: 5 }, (_, i) =>
+                `<i data-lucide="star" class="w-4 h-4 ${i < n ? 'fill-amber-400' : 'text-slate-300'}"></i>`).join('');
+            document.getElementById('reviews-list').innerHTML = reviews.map(r => `
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-xs text-slate-800">${esc(r.tutorName)} (${esc(r.institution)})</span>
+                            <span class="bg-teal-100 text-teal-800 text-[10px] font-bold px-2 py-0.5 rounded">${esc(r.subject || '')} Tutor</span>
+                        </div>
+                        <div class="flex text-amber-400 text-xs gap-0.5">${stars(r.rating)}</div>
+                    </div>
+                    ${r.comment ? `<p class="text-xs text-slate-600">"${esc(r.comment)}"</p>` : ''}
+                    <span class="text-[10px] text-slate-400 block">Reviewed on ${parseDbTime(r.createdAt).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                </div>
+            `).join('') || `<p class="text-xs text-slate-400">You have not reviewed any tutor yet.</p>`;
+            lucide.createIcons();
+        }
+
+        async function submitReview(e) {
+            e.preventDefault();
+            const body = {
+                tutorId: Number(document.getElementById('review-tutor').value),
+                rating: Number(document.getElementById('review-rating').value),
+                comment: document.getElementById('review-comment').value,
+            };
+            try {
+                await api('/reviews', { method: 'POST', body });
+                document.getElementById('review-comment').value = '';
+                showToast('Review saved to database. Tutor rating updated!', 'success');
+                await Promise.all([loadReviews(), loadTutors(), filterSearchTutors(), refreshDbStatus()]);
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        // ---------------------------------------------------------- notifications
+        async function loadNotifications() {
+            const list = await api('/notifications');
+            const unread = list.filter(n => !n.read).length;
+            document.getElementById('notif-dot').classList.toggle('hidden', unread === 0);
+            document.getElementById('notif-count').textContent = `${unread} New`;
+            document.getElementById('notif-list').innerHTML = list.map(n => `
+                <a href="#" onclick="switchTab('${esc(n.linkTab || 'overview')}'); toggleNotifications(); return false;" class="block p-3 hover:bg-slate-50 transition-all ${n.read ? '' : 'bg-emerald-50/50'}">
+                    <p class="font-medium text-slate-800">${esc(n.title)}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${esc(n.body)}</p>
+                    <span class="text-[10px] text-slate-400 mt-1 block">${timeAgo(n.createdAt)}</span>
+                </a>
+            `).join('') || `<p class="p-3 text-slate-400">No notifications.</p>`;
+        }
+
+        async function toggleNotifications() {
+            const dropdown = document.getElementById("notif-dropdown");
+            dropdown.classList.toggle("hidden");
+            // opening the dropdown marks everything as read in the database
+            if (!dropdown.classList.contains('hidden') && !document.getElementById('notif-dot').classList.contains('hidden')) {
+                await api('/notifications/read-all', { method: 'POST' });
+                document.getElementById('notif-dot').classList.add('hidden');
+                document.getElementById('notif-count').textContent = '0 New';
+            }
+        }
+
+        async function refreshDbStatus() {
+            try { setDbStatus(true, await HTF.request('/api/health')); } catch { setDbStatus(false); }
+        }
+
+        // ---------------------------------------------------------- UI helpers (unchanged)
+        // Demo Tabs Toggle
+        function toggleDemoTab(type) {
+            if (type === 'live') {
+                document.getElementById('demo-tab-live').classList.remove('hidden');
+                document.getElementById('demo-tab-prerecorded').classList.add('hidden');
+                document.getElementById('tab-btn-live').className = "pb-2 border-b-2 border-emerald-600 text-emerald-600";
+                document.getElementById('tab-btn-prerecorded').className = "pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+            } else {
+                document.getElementById('demo-tab-live').classList.add('hidden');
+                document.getElementById('demo-tab-prerecorded').classList.remove('hidden');
+                document.getElementById('tab-btn-prerecorded').className = "pb-2 border-b-2 border-emerald-600 text-emerald-600";
+                document.getElementById('tab-btn-live').className = "pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+            }
+        }
+
+        // Tab Navigation Switcher
+        // ---------------------------------------------------------- saved tutors, notes, compare
+        async function loadSaved() {
+            savedTutors = await api('/saved');
+            savedIds = new Set(savedTutors.map(t => t.id));
+            for (const id of [...compareIds]) if (!savedIds.has(id)) compareIds.delete(id);
+            document.getElementById('badge-saved').textContent = savedTutors.length;
+            renderSaved();
+        }
+
+        function heartButton(id) {
+            const saved = savedIds.has(id);
+            return `<button onclick="toggleSaved(${id})" title="${saved ? 'Remove from saved' : 'Save tutor'}" class="p-1 rounded-full hover:bg-rose-50 transition-all">
+                        <i data-lucide="heart" class="w-4 h-4 ${saved ? 'text-rose-500 fill-rose-500' : 'text-slate-300'}"></i>
+                    </button>`;
+        }
+
+        function renderProfileSaveButton() {
+            const btn = document.getElementById('prof-save-btn');
+            const saved = currentSelectedTutor && savedIds.has(currentSelectedTutor.id);
+            btn.innerHTML = `<i data-lucide="heart" class="w-4 h-4 ${saved ? 'fill-rose-500' : ''}"></i><span>${saved ? 'Saved' : 'Save'}</span>`;
+            lucide.createIcons();
+        }
+
+        async function toggleSaved(id) {
+            const wasSaved = savedIds.has(id);
+            const name = (tutorsList.find(t => t.id === id) || savedTutors.find(t => t.id === id) || {}).name || 'Tutor';
+            if (wasSaved) {
+                const t = savedTutors.find(x => x.id === id);
+                if (t && t.note && !confirm(`Remove ${name} from your saved list? Your note will be deleted too.`)) return;
+            }
+            try {
+                if (wasSaved) await api(`/saved/${id}`, { method: 'DELETE' });
+                else await api('/saved', { method: 'POST', body: { tutorId: id } });
+                await loadSaved();
+                renderSearchTutors();
+                if (currentSelectedTutor && currentSelectedTutor.id === id) renderProfileSaveButton();
+                showToast(wasSaved ? `${name} removed from saved tutors` : `${name} saved`, 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        function renderSaved() {
+            const grid = document.getElementById('saved-tutors-grid');
+            document.getElementById('compare-count').textContent = compareIds.size;
+            document.getElementById('compare-btn').disabled = compareIds.size < 2;
+            if (!savedTutors.length) {
+                grid.innerHTML = `<div class="col-span-full py-10 text-center space-y-2">
+                    <i data-lucide="heart" class="w-8 h-8 text-slate-300 mx-auto"></i>
+                    <p class="text-xs text-slate-500">No saved tutors yet. Tap the heart on a tutor in <button onclick="switchTab('search')" class="text-emerald-600 font-semibold hover:underline">Find Tutors</button> to save them here.</p>
+                </div>`;
+                lucide.createIcons();
+                return;
+            }
+            grid.innerHTML = savedTutors.map(t => {
+                const ticked = compareIds.has(t.id);
+                const full = !ticked && compareIds.size >= 3;
+                return `
+                <div class="bg-white p-4 rounded-xl border ${ticked ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200/80'} shadow-sm flex flex-col gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 shrink-0 rounded-full bg-rose-50 text-rose-700 font-bold flex items-center justify-center text-xs">${esc(initials(t.name))}</div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-800 text-xs flex items-center gap-1 truncate">${esc(t.name)}
+                                    ${t.verified ? '<i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-500"></i>' : ''}</h4>
+                                <p class="text-[11px] text-slate-500 truncate">${esc(t.inst)}</p>
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-1.5 text-[11px] font-semibold ${full ? 'text-slate-300' : 'text-indigo-700'} cursor-pointer shrink-0" title="${full ? 'You can compare up to 3 tutors' : 'Tick 2 or 3 tutors to compare'}">
+                            <input type="checkbox" ${ticked ? 'checked' : ''} ${full ? 'disabled' : ''} onchange="toggleCompare(${t.id}, this.checked)" class="accent-indigo-600"> Compare
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-emerald-700">${esc(t.rate)}</span>
+                        <span class="text-amber-600 font-bold flex items-center gap-0.5"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> ${t.rating ?? 'New'}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">${t.subjects.map(s => `<span class="bg-slate-100 text-slate-600 text-[10px] px-2 py-0.5 rounded font-medium">${esc(s)}</span>`).join('')}</div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">My note <span class="normal-case font-normal text-slate-400">(private)</span></label>
+                        <textarea id="note-${t.id}" rows="2" maxlength="500" placeholder="e.g. Good for Math. Ask about Friday evenings." onblur="saveNote(${t.id})"
+                            class="w-full text-xs px-3 py-2 bg-amber-50/40 border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 resize-none">${esc(t.note)}</textarea>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <button onclick="toggleSaved(${t.id})" class="text-[11px] text-slate-400 hover:text-red-600 font-semibold flex items-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove</button>
+                        <div class="flex gap-2">
+                            <button onclick="switchTab('messages'); selectChatTutor(${t.id}, true)" class="px-3 py-1.5 bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold rounded-lg">Message</button>
+                            <button onclick="openTutorModal(${t.id})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold rounded-lg shadow-sm">Book Demo</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function saveNote(id) {
+            const t = savedTutors.find(x => x.id === id);
+            const field = document.getElementById(`note-${id}`);
+            if (!t || !field || field.value.trim() === (t.note || '')) return;   // nothing changed
+            const previous = t.note;
+            t.note = field.value.trim();     // keep it now, so a redraw (e.g. ticking Compare) does not lose it
+            try {
+                const res = await api(`/saved/${id}`, { method: 'PATCH', body: { note: field.value } });
+                t.note = res.note;
+                showToast('Note saved', 'success');
+            } catch (err) {
+                t.note = previous;
+                showToast(err.message, 'error');
+            }
+        }
+
+        function toggleCompare(id, on) {
+            if (on && compareIds.size >= 3) return;
+            on ? compareIds.add(id) : compareIds.delete(id);
+            renderSaved();
+        }
+
+        function openCompare() {
+            const list = savedTutors.filter(t => compareIds.has(t.id));
+            if (list.length < 2) return showToast('Tick 2 or 3 saved tutors to compare', 'info');
+            const monthly = t => t.expectedSalary || (t.hourlyRate ? t.hourlyRate * 16 : null);   // 16 classes a month
+            // [label, value shown, number used to find the best (or null), 'high' / 'low' = which is best]
+            const rows = [
+                ['Institution', t => esc(t.inst)],
+                ['Subjects', t => esc(t.subjects.join(', ') || '–')],
+                ['Classes', t => esc(t.levels || '–')],
+                ['Medium', t => esc(t.mediums || '–')],
+                ['Areas', t => esc(t.areas || t.location || '–')],
+                ['Teaching mode', t => esc(t.mode || '–')],
+                ['Gender', t => esc(t.gender || '–')],
+                ['Fee', t => esc(t.rate), t => monthly(t), 'low'],
+                ['Experience', t => t.experience != null ? `${t.experience} yr${t.experience == 1 ? '' : 's'}` : '–', t => t.experience, 'high'],
+                ['Rating', t => t.rating ? `★ ${t.rating} (${t.reviewCount})` : 'No reviews yet', t => t.rating ? Number(t.rating) : null, 'high'],
+                ['Tuitions done on HTF', t => String(t.tuitionsDone ?? 0), t => t.tuitionsDone, 'high'],
+                ['Verified', t => t.verified ? '<span class="text-emerald-700 font-semibold">Yes</span>' : 'Not yet'],
+                ['My note', t => t.note ? `<span class="italic text-slate-600">${esc(t.note)}</span>` : '<span class="text-slate-300">–</span>'],
+            ];
+            const best = (num, dir) => {
+                const vals = list.map(num).filter(v => v != null);
+                if (vals.length < 2 || new Set(vals).size === 1) return null;   // nothing to pick between
+                return dir === 'high' ? Math.max(...vals) : Math.min(...vals);
+            };
+            document.getElementById('compare-table').innerHTML = `
+                <table class="w-full text-xs border-collapse">
+                    <thead><tr><th class="w-36"></th>${list.map(t => `
+                        <th class="p-3 text-left align-bottom border-b-2 border-slate-200">
+                            <div class="font-bold text-slate-800 text-sm">${esc(t.name)}</div>
+                            <button onclick="closeModal('compare-modal'); openTutorModal(${t.id})" class="mt-1 text-[11px] text-emerald-600 font-semibold hover:underline">View profile / Book demo</button>
+                        </th>`).join('')}</tr></thead>
+                    <tbody>${rows.map(([label, show, num, dir]) => {
+                        const top = num ? best(num, dir) : null;
+                        return `<tr class="border-b border-slate-100">
+                            <td class="p-3 font-semibold text-slate-500 align-top">${label}</td>
+                            ${list.map(t => `<td class="p-3 align-top ${top != null && num(t) === top ? 'bg-emerald-50 text-emerald-800 font-semibold' : 'text-slate-700'}">${show(t)}</td>`).join('')}
+                        </tr>`;
+                    }).join('')}</tbody>
+                </table>`;
+            openModal('compare-modal');
+            lucide.createIcons();
+        }
+
+        // ---------------------------------------------------------- report a tutor
+        function openReportModal(tutorId) {
+            if (!tutorId) return;
+            const t = tutorsList.find(x => x.id === tutorId) || conversations.find(c => c.tutorId === tutorId) || currentSelectedTutor || {};
+            reportTutorId = tutorId;
+            document.getElementById('report-name').textContent = t.name || 'tutor';
+            document.getElementById('report-reason').value = '';
+            document.getElementById('report-details').value = '';
+            openModal('report-modal');
+        }
+
+        async function submitReport(e) {
+            e.preventDefault();
+            try {
+                await api('/reports', { method: 'POST', body: {
+                    tutorId: reportTutorId,
+                    reason: document.getElementById('report-reason').value,
+                    details: document.getElementById('report-details').value,
+                } });
+                closeModal('report-modal');
+                showToast('Thank you. Your report was sent to the HTF admin.', 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        function switchTab(tabKey) {
+            document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`view-${tabKey}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabKey}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow-md');
+                activeBtn.classList.remove('text-slate-400');
+            }
+            // open the most recent conversation the first time Messages is shown
+            if (tabKey === 'messages' && !activeChatTutorId && conversations.length) selectChatTutor(conversations[0].tutorId, true);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bg = 'bg-slate-800 text-white';
+            if (type === 'success') bg = 'bg-emerald-600 text-white';
+            if (type === 'error') bg = 'bg-red-600 text-white';
+
+            toast.className = `px-4 py-2.5 rounded-lg shadow-xl ${bg} text-xs font-semibold flex items-center gap-2 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${esc(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Links such as /guardian#demos or /guardian#messages/12 (from the public search page)
+        async function openFromHash() {
+            const [tab, id] = location.hash.slice(1).split('/');
+            if (!tab || !document.getElementById(`view-${tab}`)) return;
+            switchTab(tab);
+            if (tab === 'messages' && id) await selectChatTutor(Number(id), true);
+        }
+
+        window.onload = async function() {
+            lucide.createIcons();
+            await loadAll();
+            openFromHash();
+        };
+    </script>
+</body>
+</html>
