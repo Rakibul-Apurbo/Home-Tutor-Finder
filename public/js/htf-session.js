@@ -97,6 +97,9 @@
     HTF.showAnnouncements = async function () {
         const main = document.querySelector('main');
         if (!main) return;
+        // The banner goes above <main> only where that makes a full-width row (not in a side-by-side layout such as the DB viewer)
+        const parent = getComputedStyle(main.parentNode);
+        if (parent.display.includes('flex') && !parent.flexDirection.startsWith('column')) return;
         // Which banners this page shows: portals add their own audience, the admin page previews all
         const audience = { '/guardian': 'GUARDIAN', '/tutor': 'TUTOR', '/admin': 'EVERYONE' }[location.pathname.replace(/\/$/, '')] || '';
         let list = [];
